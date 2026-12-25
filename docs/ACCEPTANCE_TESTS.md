@@ -112,7 +112,7 @@
 | 生产构建 | `pnpm build`（`tsc -b && vite build`） | 通过 | 通过；JS 239.48 kB / gzip 75.67 kB，CSS 7.89 kB | ✅ 通过 |
 | 依赖可复现安装 | `pnpm install --frozen-lockfile` | 通过 | 通过（Lockfile is up to date） | ✅ 通过 |
 | 静态检查 | `pnpm lint`（oxlint） | 无 error | 0 error，1 warning（`react/only-export-components`：PresetBar.tsx 同时导出组件与 `PRESETS` 常量，仅影响 Fast Refresh，不影响功能与构建） | ✅ 通过（含 1 条已知警告） |
-| GitHub 克隆后重新构建 | 从 `https://github.com/HDLmrb/middle-school-physics-lab` 匿名克隆到干净目录 → `pnpm install --frozen-lockfile` → `pnpm build` | 依赖可安装、构建通过、产物与原项目一致 | 克隆得 4 个 commit、4 个标签、39 个文件；安装通过（Lockfile up to date）；构建通过，JS 239.48 kB / gzip 75.67 kB、CSS 7.89 kB，与原项目产物文件名与 `dist/index.html` 完全一致 | ✅ 通过 |
+| GitHub 克隆后重新构建 | 从 `https://github.com/HDLmrb/middle-school-physics-lab` 匿名克隆到干净目录 → `pnpm install --frozen-lockfile` → `pnpm build` | 依赖可安装、构建通过、产物与原项目一致 | 克隆内容与远程 `main` 一致（39 个文件、4 个标签）；安装通过（Lockfile is up to date）；构建通过，JS 239.48 kB / gzip 75.67 kB、CSS 7.89 kB，产物文件名与 `dist/index.html` 与原项目完全一致 | ✅ 通过 |
 | GitHub 克隆版浏览器冒烟 | 对克隆版执行 `pnpm preview`，用 Chromium 实测页面 | 页面可用、物理计算与动画正常 | 4 个 Canvas / 3 张图像 / 5 个预设 / 3 个输入框均渲染；物理用例 A（v₀=5, a=0, t=4）读数 v=5、s=20、a=0；播放 7/7 个采样间隔前进（142.5→263 px）；暂停后 500 ms 位置不变；控制台无错误 | ✅ 通过 |
 
 ### 归档前回归（2026-12-25）

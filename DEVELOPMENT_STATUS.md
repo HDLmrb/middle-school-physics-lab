@@ -13,7 +13,7 @@
 | 功能提交 | `bcd549f` feat(v2): 自适应标尺与统一比例、滑块+数值输入、s-t/v-t/a-t 三图联动、实时物理量、预设与单步控制、iPad 适配 |
 | Git 标签 | `v1.0.0`、`v1.1.0`、`v2.0.0`（另有历史标签 `v1.0-stable`） |
 | 归档前回归 | 32 / 32 通过（2026-12-25，真实 Chromium） |
-| GitHub 仓库 | **已上传**：https://github.com/HDLmrb/middle-school-physics-lab （公开，分支 `main`，4 个 commit + 4 个标签） |
+| GitHub 仓库 | **已上传**：https://github.com/HDLmrb/middle-school-physics-lab （公开，默认分支 `main`，含全部提交历史与 4 个标签） |
 | 在线演示 | https://a5e41e3fa4a144ebc.app.workbuddy.host/?sharecode=IJTCBJ2HCR |
 
 ## 已完成并验收
