@@ -6,6 +6,8 @@
 
 **当前版本：v2.0.0**（已验收）
 
+仓库地址：https://github.com/HDLmrb/middle-school-physics-lab （公开，默认分支 `main`）
+
 在线演示：https://a5e41e3fa4a144ebc.app.workbuddy.host/?sharecode=IJTCBJ2HCR
 
 ---
@@ -55,6 +57,10 @@
 环境要求：Node.js `^20.19.0 || >=22.12.0`（Vite 8 的要求），pnpm。
 
 ```bash
+# 克隆仓库
+git clone https://github.com/HDLmrb/middle-school-physics-lab.git
+cd middle-school-physics-lab
+
 # 安装依赖（按 lockfile 精确安装）
 pnpm install --frozen-lockfile
 

@@ -11,7 +11,7 @@
 | 浏览器 | Chromium（headless，`--no-sandbox`） |
 | 自动化 | Python Playwright（同步 API） |
 | 被测版本 | v2.0.0（Git commit 见 `DEVELOPMENT_STATUS.md`） |
-| 测试地址 | 本地开发服务器 `http://127.0.0.1:5173/` |
+| 测试地址 | 本地开发服务器 `http://127.0.0.1:5173/`；GitHub 克隆版预览 `http://127.0.0.1:4179/` |
 | 视口 | 桌面 1280×1000；iPad 1180×820 / 820×1180 / 1024×768 / 768×1024 |
 
 测量方法说明：
@@ -112,6 +112,8 @@
 | 生产构建 | `pnpm build`（`tsc -b && vite build`） | 通过 | 通过；JS 239.48 kB / gzip 75.67 kB，CSS 7.89 kB | ✅ 通过 |
 | 依赖可复现安装 | `pnpm install --frozen-lockfile` | 通过 | 通过（Lockfile is up to date） | ✅ 通过 |
 | 静态检查 | `pnpm lint`（oxlint） | 无 error | 0 error，1 warning（`react/only-export-components`：PresetBar.tsx 同时导出组件与 `PRESETS` 常量，仅影响 Fast Refresh，不影响功能与构建） | ✅ 通过（含 1 条已知警告） |
+| GitHub 克隆后重新构建 | 从 `https://github.com/HDLmrb/middle-school-physics-lab` 匿名克隆到干净目录 → `pnpm install --frozen-lockfile` → `pnpm build` | 依赖可安装、构建通过、产物与原项目一致 | 克隆得 4 个 commit、4 个标签、39 个文件；安装通过（Lockfile up to date）；构建通过，JS 239.48 kB / gzip 75.67 kB、CSS 7.89 kB，与原项目产物文件名与 `dist/index.html` 完全一致 | ✅ 通过 |
+| GitHub 克隆版浏览器冒烟 | 对克隆版执行 `pnpm preview`，用 Chromium 实测页面 | 页面可用、物理计算与动画正常 | 4 个 Canvas / 3 张图像 / 5 个预设 / 3 个输入框均渲染；物理用例 A（v₀=5, a=0, t=4）读数 v=5、s=20、a=0；播放 7/7 个采样间隔前进（142.5→263 px）；暂停后 500 ms 位置不变；控制台无错误 | ✅ 通过 |
 
 ### 归档前回归（2026-12-25）
 
@@ -127,7 +129,6 @@
 | Firefox / Safari 桌面浏览器 | **未测试** | 仅测试 Chromium |
 | 真实触屏手指操作 | **未测试** | 仅验证了控件尺寸与不依赖 hover，未做触摸事件测试 |
 | 屏幕阅读器 / 无障碍实测 | **未测试** | 仅做了语义标记（aria-label、role、aria-invalid） |
-| GitHub 克隆后重新构建 | **未测试** | 仓库尚未上传（等待 GitHub 授权），详见 `DEVELOPMENT_STATUS.md` |
 | 长时间运行稳定性 | **未测试** | 实验时长上限 20 s，未做长时运行或内存泄漏测试 |
 | 移动端窄屏（< 520 px） | **未测试** | 仅有 CSS 断点，未实测 |
 | 高分屏（DPR 3） | **未测试** | DPR 处理逻辑已实现并验证 DPR=1 场景，未验证 DPR=2/3 |

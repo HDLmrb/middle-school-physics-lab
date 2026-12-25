@@ -12,7 +12,7 @@
 5. 阅读 `DEVELOPMENT_STATUS.md` —— 了解已完成并验收的功能、已知问题、尚未开发的内容、下一阶段计划。
 6. 阅读 `docs/ACCEPTANCE_TESTS.md` —— 了解实际跑过哪些测试、结果如何、**哪些还没测**。
 7. **核对代码与文档是否一致**：打开 `src/` 实际阅读关键文件（`physics.ts`、`simulation.ts`、`view.ts`、`App.tsx`、`draw/`），确认文档描述与代码相符。
-8. **确认 Git 状态**：
+8. **确认 Git 状态**（仓库：https://github.com/HDLmrb/middle-school-physics-lab ，公开，默认分支 `main`）：
    ```bash
    git status          # 是否有未提交修改
    git log --oneline | head -20
@@ -69,7 +69,7 @@ pnpm dev            # 然后用真实浏览器测试
 
 - **下一阶段（建议 v2.1.0）**：打点计时器虚拟实验（规划见 `docs/PRODUCT_ROADMAP.md`）。
 - **待清理项**：`src/assets/` 与 `public/icons.svg` 为模板遗留、未被引用的资源（详见 `DEVELOPMENT_STATUS.md` 已知问题），需确认后再决定是否删除。
-- **待办**：GitHub 仓库上传（需用户授权）、LICENSE 文件、验收脚本纳入仓库。
+- **待办**：LICENSE 文件、验收脚本纳入仓库。
 
 ## 六、遇到问题怎么办
 
