@@ -12,7 +12,22 @@ dist
 dist-ssr
 *.local
 
-# Editor directories and files
+# 敏感信息：任何密钥、令牌、证书都不得提交
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.keystore
+secrets.json
+
+# 测试与工具缓存
+coverage
+.vite
+*.tsbuildinfo
+
+# 编辑器目录与文件
 .vscode/*
 !.vscode/extensions.json
 .idea
