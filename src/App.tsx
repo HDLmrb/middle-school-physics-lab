@@ -1,30 +1,36 @@
 import { useEffect, useRef, useState } from 'react'
 import './App.css'
-import { drawChart, drawStage } from './draw'
+import ParamControl from './components/ParamControl'
+import PresetBar, { PRESETS, type Preset } from './components/PresetBar'
+import { drawMotionChart } from './draw/charts'
+import { drawStage } from './draw/stage'
 import {
-  A_MAX,
-  A_MIN,
-  DEFAULT_A,
-  DEFAULT_SPEED,
-  DEFAULT_V0,
-  T_MAX,
-  V0_MAX,
-  V0_MIN,
+  DEFAULT_PARAMS,
+  LIMITS,
   displacement,
+  sampleSeries,
+  stateAt,
   turningTime,
   velocity,
+  type MotionParams,
+  type MotionSeries,
 } from './physics'
-
-interface Sim {
-  /** 物理仿真时间（秒），暂停时冻结 */
-  t: number
-  v0: number
-  a: number
-  playing: boolean
-  speed: number
-  /** 上一帧时间戳，仅在播放时有效 */
-  lastTs: number | null
-}
+import {
+  SPEED_OPTIONS,
+  advance,
+  createSim,
+  seek,
+  setPlaying,
+  stepBy,
+  type Sim,
+} from './simulation'
+import {
+  CAR_LENGTH_M,
+  approachRange,
+  expandToContain,
+  targetRange,
+  type ViewRange,
+} from './view'
 
 function prepareCanvas(canvas: HTMLCanvasElement | null) {
   if (!canvas) return null
@@ -48,105 +54,35 @@ function setText(el: HTMLElement | null, text: string) {
   if (el && el.textContent !== text) el.textContent = text
 }
 
-interface SliderProps {
-  label: string
-  symbol: string
-  unit: string
-  min: number
-  max: number
-  step: number
-  accent: string
-  value?: number
-  defaultValue?: number
-  inputRef?: React.RefObject<HTMLInputElement | null>
-  valueRef?: React.RefObject<HTMLSpanElement | null>
-  onChange: (value: number) => void
-}
+const STEP_DELTA = 0.1
 
-function ParamSlider({
-  label,
-  symbol,
-  unit,
-  min,
-  max,
-  step,
-  accent,
-  value,
-  defaultValue,
-  inputRef,
-  valueRef,
-  onChange,
-}: SliderProps) {
-  const controlled = inputRef === undefined
-  const percent = controlled && value !== undefined ? ((value - min) / (max - min)) * 100 : 0
-  return (
-    <div className="param">
-      <div className="param-head">
-        <span className="param-label">
-          {label} <span className="param-symbol">{symbol}</span>
-        </span>
-        <span className="param-value" style={{ color: accent }}>
-          {valueRef ? (
-            <span ref={valueRef} />
-          ) : (
-            <>
-              {value?.toFixed(1)} <small>{unit}</small>
-            </>
-          )}
-        </span>
-      </div>
-      <input
-        ref={inputRef}
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        {...(controlled ? { value } : { defaultValue })}
-        onChange={(e) => onChange(Number(e.target.value))}
-        style={
-          {
-            '--fill': `${percent}%`,
-            '--accent': accent,
-          } as React.CSSProperties
-        }
-        aria-label={`${label} ${symbol}`}
-      />
-      <div className="param-bounds">
-        <span>
-          {min} {unit}
-        </span>
-        <span>
-          {max} {unit}
-        </span>
-      </div>
-    </div>
-  )
-}
-
-function App() {
-  const [v0, setV0] = useState(DEFAULT_V0)
-  const [a, setA] = useState(DEFAULT_A)
-  const [playing, setPlaying] = useState(false)
+export default function App() {
+  const [params, setParams] = useState<MotionParams>(DEFAULT_PARAMS)
+  const [playing, setPlayingState] = useState(false)
   const [finished, setFinished] = useState(false)
-  const [speed, setSpeed] = useState(DEFAULT_SPEED)
+  const [speed, setSpeedState] = useState(1)
+  const [presetId, setPresetId] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const [jumpText, setJumpText] = useState('')
+  const [jumpError, setJumpError] = useState<string | null>(null)
 
-  // 高频变化的仿真状态放在 ref 中，避免每帧触发 React 重渲染
-  const simRef = useRef<Sim>({
-    t: 0,
-    v0: DEFAULT_V0,
-    a: DEFAULT_A,
-    playing: false,
-    speed: DEFAULT_SPEED,
-    lastTs: null,
-  })
+  // 高频状态放在 ref：仿真时钟、标尺显示范围、图像采样序列
+  const simRef = useRef<Sim>(createSim(DEFAULT_PARAMS))
+  const rangeRef = useRef<ViewRange>(targetRange(DEFAULT_PARAMS))
+  const targetRef = useRef<ViewRange>(targetRange(DEFAULT_PARAMS))
+  const seriesRef = useRef<MotionSeries>(sampleSeries(DEFAULT_PARAMS))
 
   const stageRef = useRef<HTMLCanvasElement>(null)
-  const chartRef = useRef<HTMLCanvasElement>(null)
-  const tInputRef = useRef<HTMLInputElement>(null)
-  const tValueRef = useRef<HTMLSpanElement>(null)
+  const sChartRef = useRef<HTMLCanvasElement>(null)
+  const vChartRef = useRef<HTMLCanvasElement>(null)
+  const aChartRef = useRef<HTMLCanvasElement>(null)
+
   const tTextRef = useRef<HTMLSpanElement>(null)
   const vTextRef = useRef<HTMLSpanElement>(null)
-  const xTextRef = useRef<HTMLSpanElement>(null)
+  const sTextRef = useRef<HTMLSpanElement>(null)
+  const pathTextRef = useRef<HTMLSpanElement>(null)
+  const tInputRef = useRef<HTMLInputElement>(null)
+  const tValueRef = useRef<HTMLSpanElement>(null)
 
   // 唯一的动画循环：挂载时启动一次，卸载时销毁
   useEffect(() => {
@@ -154,41 +90,41 @@ function App() {
 
     const renderFrame = () => {
       const sim = simRef.current
+      const state = stateAt(sim.params, sim.t)
+
+      // 标尺范围：目标范围在参数应用时确定；运动中保持稳定，仅在越界时平滑扩展
+      let range = approachRange(rangeRef.current, targetRef.current)
+      range = expandToContain(range, state.s, CAR_LENGTH_M / 2)
+      rangeRef.current = range
 
       const stage = prepareCanvas(stageRef.current)
-      if (stage) drawStage(stage.ctx, stage.width, stage.height, sim)
-      const chart = prepareCanvas(chartRef.current)
-      if (chart) drawChart(chart.ctx, chart.width, chart.height, sim)
+      if (stage) drawStage(stage.ctx, stage.width, stage.height, state, range)
 
-      const v = velocity(sim.v0, sim.a, sim.t)
-      const s = displacement(sim.v0, sim.a, sim.t)
-      setText(tTextRef.current, sim.t.toFixed(2))
-      setText(vTextRef.current, v.toFixed(2))
-      setText(xTextRef.current, s.toFixed(2))
-      setText(tValueRef.current, `${sim.t.toFixed(1)} s`)
+      const series = seriesRef.current
+      const sChart = prepareCanvas(sChartRef.current)
+      if (sChart) drawMotionChart(sChart.ctx, sChart.width, sChart.height, series, state, 's')
+      const vChart = prepareCanvas(vChartRef.current)
+      if (vChart) drawMotionChart(vChart.ctx, vChart.width, vChart.height, series, state, 'v')
+      const aChart = prepareCanvas(aChartRef.current)
+      if (aChart) drawMotionChart(aChart.ctx, aChart.width, aChart.height, series, state, 'a')
+
+      setText(tTextRef.current, state.t.toFixed(2))
+      setText(vTextRef.current, state.v.toFixed(2))
+      setText(sTextRef.current, state.s.toFixed(2))
+      setText(pathTextRef.current, state.path.toFixed(2))
+      setText(tValueRef.current, `${state.t.toFixed(2)} s`)
 
       const input = tInputRef.current
-      if (input && Number(input.value) !== Number(sim.t.toFixed(2))) {
-        input.value = String(sim.t)
-        input.style.setProperty('--fill', `${(sim.t / T_MAX) * 100}%`)
+      if (input && Number(input.value) !== Number(state.t.toFixed(2))) {
+        input.value = String(state.t)
+        input.style.setProperty('--fill', `${(state.t / sim.params.duration) * 100}%`)
       }
     }
 
     const frame = (now: number) => {
-      const sim = simRef.current
-      if (sim.playing) {
-        if (sim.lastTs !== null) {
-          // 仿真时间只在播放时累加；暂停时 lastTs 置空，仿真时间被冻结
-          const dt = Math.min((now - sim.lastTs) / 1000, 0.1) * sim.speed
-          sim.t = Math.min(T_MAX, sim.t + dt)
-          if (sim.t >= T_MAX) {
-            sim.playing = false
-            sim.lastTs = null
-            setPlaying(false)
-            setFinished(true)
-          }
-        }
-        if (sim.playing) sim.lastTs = now
+      if (advance(simRef.current, now)) {
+        setPlayingState(false)
+        setFinished(true)
       }
       renderFrame()
       raf = requestAnimationFrame(frame)
@@ -198,70 +134,101 @@ function App() {
     return () => cancelAnimationFrame(raf)
   }, [])
 
+  /** 统一应用参数：暂停并回到起点，动画、读数、标尺与三张图像使用同一份新参数 */
+  const applyParams = (next: MotionParams, source: 'slider' | 'input' | 'preset' | 'reset') => {
+    const sim = simRef.current
+    sim.params = { ...next }
+    sim.t = 0
+    setPlaying(sim, false)
+    seriesRef.current = sampleSeries(next)
+    targetRef.current = targetRange(next)
+    setParams(next)
+    setPlayingState(false)
+    setFinished(false)
+    if (source === 'preset') setNotice('已载入预设，实验回到起点（t = 0），点击播放开始')
+    else if (source === 'reset') setNotice('已重置为初始状态')
+    else setNotice('参数已更新，实验回到起点（t = 0），点击播放开始')
+  }
+
   const handleToggle = () => {
     const sim = simRef.current
-    if (!sim.playing && sim.t >= T_MAX) sim.t = 0
-    sim.playing = !sim.playing
-    sim.lastTs = null
+    if (!sim.playing && sim.t >= sim.params.duration) sim.t = 0
+    setPlaying(sim, !sim.playing)
     setFinished(false)
-    setPlaying(sim.playing)
+    setPlayingState(sim.playing)
+    setNotice(null)
   }
 
   const handleReset = () => {
+    setPresetId(null)
+    setSpeedState(1)
+    simRef.current.speed = 1
+    setJumpText('')
+    setJumpError(null)
+    applyParams(DEFAULT_PARAMS, 'reset')
+  }
+
+  const handleStep = (delta: number) => {
     const sim = simRef.current
-    sim.playing = false
-    sim.lastTs = null
-    sim.t = 0
-    sim.v0 = DEFAULT_V0
-    sim.a = DEFAULT_A
-    sim.speed = DEFAULT_SPEED
-    setPlaying(false)
-    setFinished(false)
-    setV0(DEFAULT_V0)
-    setA(DEFAULT_A)
-    setSpeed(DEFAULT_SPEED)
-  }
-
-  const handleV0 = (val: number) => {
-    simRef.current.v0 = val
-    setV0(val)
-  }
-
-  const handleA = (val: number) => {
-    simRef.current.a = val
-    setA(val)
-  }
-
-  const handleSpeed = (val: number) => {
-    simRef.current.speed = val
-    setSpeed(val)
-  }
-
-  const handleT = (val: number) => {
-    const sim = simRef.current
-    sim.playing = false
-    sim.lastTs = null
-    sim.t = val
-    setPlaying(false)
+    setPlaying(sim, false)
+    stepBy(sim, delta)
+    setPlayingState(false)
     setFinished(false)
   }
 
-  const turn = turningTime(v0, a)
-  const vEnd = velocity(v0, a, T_MAX)
-  const xEnd = displacement(v0, a, T_MAX)
+  const handleJump = () => {
+    const text = jumpText.trim()
+    if (text === '' || !/^[+-]?\d*\.?\d+$/.test(text)) {
+      setJumpError('请输入有效的时间数值')
+      return
+    }
+    const value = Number(text)
+    const { duration } = simRef.current.params
+    if (value < 0 || value > duration) {
+      setJumpError(`时间范围 0 ~ ${duration} s`)
+      return
+    }
+    setJumpError(null)
+    const sim = simRef.current
+    setPlaying(sim, false)
+    seek(sim, value)
+    setPlayingState(false)
+    setFinished(false)
+    setNotice(`已跳转到 t = ${value} s`)
+  }
+
+  const handleSpeed = (value: number) => {
+    simRef.current.speed = value
+    setSpeedState(value)
+  }
+
+  const handlePreset = (preset: Preset) => {
+    setPresetId(preset.id)
+    applyParams(preset.params, 'preset')
+  }
+
+  const matchPreset = PRESETS.find(
+    (p) => p.params.v0 === params.v0 && p.params.a === params.a && p.params.duration === params.duration,
+  )
+
+  const turn = turningTime(params)
+  const vEnd = velocity(params, params.duration)
+  const sEnd = displacement(params, params.duration)
 
   return (
     <div className="app">
       <header className="topbar">
         <div>
-          <div className="eyebrow">物理交互实验 · React + TypeScript + Vite</div>
+          <div className="eyebrow">中学物理互动实验室 · V2.0</div>
           <h1>匀变速直线运动</h1>
         </div>
         <div className="formula">
-          <span>v = v₀ + at</span>
-          <span>x = v₀t + ½at²</span>
+          <span>v = v₀ + a·t</span>
+          <span>s = v₀·t + ½·a·t²</span>
         </div>
       </header>
+
+      <PresetBar activeId={matchPreset?.id ?? presetId} onSelect={handlePreset} />
 
       <main className="layout">
         <section className="card stage-card">
@@ -274,42 +241,62 @@ function App() {
 
           <canvas ref={stageRef} className="stage-canvas" aria-label="小车运动动画" />
 
-          <div className="readouts">
+          <div className="readouts" aria-live="off">
             <div className="readout">
-              <span className="readout-label">当前时刻 t</span>
+              <span className="readout-label">仿真时间 t</span>
               <strong>
                 <span ref={tTextRef}>0.00</span> <small>s</small>
               </strong>
             </div>
+            <div className="readout">
+              <span className="readout-label">初速度 v₀</span>
+              <strong>
+                {params.v0.toFixed(2)} <small>m/s</small>
+              </strong>
+            </div>
             <div className="readout accent-blue">
-              <span className="readout-label">瞬时速度 v</span>
+              <span className="readout-label">当前速度 v</span>
               <strong>
                 <span ref={vTextRef}>0.00</span> <small>m/s</small>
               </strong>
             </div>
             <div className="readout accent-amber">
-              <span className="readout-label">累计位移 x</span>
+              <span className="readout-label">当前位移 s</span>
               <strong>
-                <span ref={xTextRef}>0.00</span> <small>m</small>
+                <span ref={sTextRef}>0.00</span> <small>m</small>
+              </strong>
+            </div>
+            <div className="readout accent-green">
+              <span className="readout-label">当前加速度 a</span>
+              <strong>
+                {params.a.toFixed(2)} <small>m/s²</small>
               </strong>
             </div>
             <div className="readout">
-              <span className="readout-label">加速度 a</span>
+              <span className="readout-label">累计路程</span>
               <strong>
-                {a.toFixed(1)} <small>m/s²</small>
+                <span ref={pathTextRef}>0.00</span> <small>m</small>
               </strong>
             </div>
           </div>
 
           <div className="controls">
             <button type="button" className="btn primary" onClick={handleToggle}>
-              {playing ? '⏸ 暂停' : '▶ 播放'}
+              {playing ? '⏸ 暂停' : finished ? '▶ 重新播放' : '▶ 播放'}
             </button>
             <button type="button" className="btn" onClick={handleReset}>
               ↺ 重置
             </button>
-            <div className="speed-group" role="group" aria-label="播放倍速">
-              {[0.5, 1, 2].map((s) => (
+            <div className="step-group" role="group" aria-label="单步控制">
+              <button type="button" className="btn step" onClick={() => handleStep(-STEP_DELTA)}>
+                ⟲ 后退 {STEP_DELTA}s
+              </button>
+              <button type="button" className="btn step" onClick={() => handleStep(STEP_DELTA)}>
+                前进 {STEP_DELTA}s ⟳
+              </button>
+            </div>
+            <div className="speed-group" role="group" aria-label="仿真倍速">
+              {SPEED_OPTIONS.map((s) => (
                 <button
                   key={s}
                   type="button"
@@ -320,79 +307,138 @@ function App() {
                 </button>
               ))}
             </div>
-            <span className="control-hint">拖动时间轴可手动定位</span>
           </div>
+
+          <div className="time-control">
+            <label className="time-label" htmlFor="time-slider">
+              当前时刻 <strong ref={tValueRef}>0.00 s</strong>
+            </label>
+            <input
+              id="time-slider"
+              ref={tInputRef}
+              className="time-slider"
+              type="range"
+              min={0}
+              max={params.duration}
+              step={0.05}
+              defaultValue={0}
+              onChange={(e) => {
+                const sim = simRef.current
+                setPlaying(sim, false)
+                seek(sim, Number(e.target.value))
+                setPlayingState(false)
+                setFinished(false)
+              }}
+              aria-label="当前时刻滑块"
+            />
+            <div className="jump">
+              <input
+                className={`jump-input ${jumpError ? 'invalid' : ''}`}
+                type="text"
+                placeholder={`0 ~ ${params.duration}`}
+                value={jumpText}
+                onChange={(e) => {
+                  setJumpText(e.target.value)
+                  if (jumpError) setJumpError(null)
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') handleJump()
+                }}
+                aria-label="跳转到指定时间"
+              />
+              <span className="param-unit">s</span>
+              <button type="button" className="btn small" onClick={handleJump}>
+                跳转
+              </button>
+            </div>
+          </div>
+
+          {jumpError && (
+            <p className="param-error" role="alert">
+              {jumpError}
+            </p>
+          )}
+          {notice && <p className="notice">{notice}</p>}
         </section>
 
         <aside className="card params-card">
           <div className="card-head">
-            <h2>参数设置</h2>
+            <h2>实验参数</h2>
           </div>
-          <ParamSlider
+          <ParamControl
             label="初速度"
             symbol="v₀"
             unit="m/s"
-            min={V0_MIN}
-            max={V0_MAX}
-            step={0.5}
-            value={v0}
+            applied={params.v0}
+            min={LIMITS.v0.min}
+            max={LIMITS.v0.max}
+            step={LIMITS.v0.step}
+            decimals={2}
             accent="var(--blue)"
-            onChange={handleV0}
+            onApply={(value) => {
+              setPresetId(null)
+              applyParams({ ...params, v0: value }, 'slider')
+            }}
           />
-          <ParamSlider
+          <ParamControl
             label="加速度"
             symbol="a"
             unit="m/s²"
-            min={A_MIN}
-            max={A_MAX}
-            step={0.2}
-            value={a}
-            accent="var(--amber)"
-            onChange={handleA}
-          />
-          <ParamSlider
-            label="时刻"
-            symbol="t"
-            unit="s"
-            min={0}
-            max={T_MAX}
-            step={0.05}
-            defaultValue={0}
-            inputRef={tInputRef}
-            valueRef={tValueRef}
+            applied={params.a}
+            min={LIMITS.a.min}
+            max={LIMITS.a.max}
+            step={LIMITS.a.step}
+            decimals={2}
             accent="var(--green)"
-            onChange={handleT}
+            onApply={(value) => {
+              setPresetId(null)
+              applyParams({ ...params, a: value }, 'slider')
+            }}
+          />
+          <ParamControl
+            label="实验时间"
+            symbol="T"
+            unit="s"
+            applied={params.duration}
+            min={LIMITS.duration.min}
+            max={LIMITS.duration.max}
+            step={LIMITS.duration.step}
+            decimals={1}
+            accent="var(--amber)"
+            onApply={(value) => {
+              setPresetId(null)
+              applyParams({ ...params, duration: value }, 'slider')
+            }}
           />
           <div className="insight">
             <div className="insight-title">运动状态</div>
             <p>
-              {a === 0
+              {params.a === 0
                 ? '加速度为 0，小车做匀速直线运动。'
                 : turn !== null
                   ? `小车在 t = ${turn.toFixed(2)} s 时速度减为零并反向。`
-                  : a > 0
+                  : params.a > 0
                     ? '速度与加速度同向，小车持续加速。'
                     : '小车沿当前方向减速运动。'}
             </p>
             <p>
-              在 {T_MAX} s 内：末速度 {vEnd.toFixed(1)} m/s，总位移 {xEnd.toFixed(1)} m。
+              在 {params.duration} s 内：末速度 {vEnd.toFixed(2)} m/s，总位移 {sEnd.toFixed(2)} m。
             </p>
           </div>
         </aside>
 
-        <section className="card chart-card">
+        <section className="card charts-card">
           <div className="card-head">
-            <h2>速度—时间图像 (v–t)</h2>
-            <span className="chart-legend">
-              <i className="dot blue" /> 速度曲线
-              <i className="dot amber" /> 位移面积（图线与 t 轴围成）
-            </span>
+            <h2>运动学图像联动</h2>
+            <span className="chart-legend">三条曲线共用同一套仿真时间与物理数据</span>
           </div>
-          <canvas ref={chartRef} className="chart-canvas" aria-label="速度时间图像" />
+          <div className="charts-grid">
+            <canvas ref={sChartRef} className="chart-canvas" aria-label="位移时间图像" />
+            <canvas ref={vChartRef} className="chart-canvas" aria-label="速度时间图像" />
+            <canvas ref={aChartRef} className="chart-canvas" aria-label="加速度时间图像" />
+          </div>
         </section>
       </main>
     </div>
   )
 }
-
-export default App
