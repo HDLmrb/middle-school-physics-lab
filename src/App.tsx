@@ -1,66 +1,84 @@
 import { useEffect, useRef, useState } from 'react'
 import './App.css'
+import { drawChart, drawStage } from './draw'
+import {
+  A_MAX,
+  A_MIN,
+  DEFAULT_A,
+  DEFAULT_SPEED,
+  DEFAULT_V0,
+  T_MAX,
+  V0_MAX,
+  V0_MIN,
+  displacement,
+  turningTime,
+  velocity,
+} from './physics'
 
-const T_MAX = 20
-const V0_MIN = -20
-const V0_MAX = 30
-const A_MIN = -8
-const A_MAX = 8
-
-function displacement(v0: number, a: number, t: number): number {
-  return v0 * t + 0.5 * a * t * t
+interface Sim {
+  /** 物理仿真时间（秒），暂停时冻结 */
+  t: number
+  v0: number
+  a: number
+  playing: boolean
+  speed: number
+  /** 上一帧时间戳，仅在播放时有效 */
+  lastTs: number | null
 }
 
-function velocity(v0: number, a: number, t: number): number {
-  return v0 + a * t
-}
-
-function format(n: number, digits = 2): string {
-  return n.toFixed(digits)
-}
-
-function niceStep(range: number, targetTicks: number): number {
-  const raw = range / targetTicks
-  const pow = Math.pow(10, Math.floor(Math.log10(raw)))
-  const norm = raw / pow
-  const step = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10
-  return step * pow
-}
-
-function makeTicks(min: number, max: number, targetTicks: number): number[] {
-  const step = niceStep(max - min, targetTicks)
-  const start = Math.ceil(min / step) * step
-  const ticks: number[] = []
-  for (let v = start; v <= max + step * 1e-6; v += step) {
-    ticks.push(Math.abs(v) < step * 1e-6 ? 0 : Number(v.toFixed(6)))
+function prepareCanvas(canvas: HTMLCanvasElement | null) {
+  if (!canvas) return null
+  const dpr = window.devicePixelRatio || 1
+  const cssW = canvas.clientWidth
+  const cssH = canvas.clientHeight
+  if (cssW === 0 || cssH === 0) return null
+  const targetW = Math.round(cssW * dpr)
+  const targetH = Math.round(cssH * dpr)
+  if (canvas.width !== targetW || canvas.height !== targetH) {
+    canvas.width = targetW
+    canvas.height = targetH
   }
-  return ticks
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return null
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  return { ctx, width: cssW, height: cssH }
+}
+
+function setText(el: HTMLElement | null, text: string) {
+  if (el && el.textContent !== text) el.textContent = text
 }
 
 interface SliderProps {
   label: string
   symbol: string
   unit: string
-  value: number
   min: number
   max: number
   step: number
-  onChange: (value: number) => void
   accent: string
+  value?: number
+  defaultValue?: number
+  inputRef?: React.RefObject<HTMLInputElement | null>
+  valueRef?: React.RefObject<HTMLSpanElement | null>
+  onChange: (value: number) => void
 }
 
 function ParamSlider({
   label,
   symbol,
   unit,
-  value,
   min,
   max,
   step,
-  onChange,
   accent,
+  value,
+  defaultValue,
+  inputRef,
+  valueRef,
+  onChange,
 }: SliderProps) {
-  const percent = ((value - min) / (max - min)) * 100
+  const controlled = inputRef === undefined
+  const percent = controlled && value !== undefined ? ((value - min) / (max - min)) * 100 : 0
   return (
     <div className="param">
       <div className="param-head">
@@ -68,25 +86,37 @@ function ParamSlider({
           {label} <span className="param-symbol">{symbol}</span>
         </span>
         <span className="param-value" style={{ color: accent }}>
-          {format(value, 1)} <small>{unit}</small>
+          {valueRef ? (
+            <span ref={valueRef} />
+          ) : (
+            <>
+              {value?.toFixed(1)} <small>{unit}</small>
+            </>
+          )}
         </span>
       </div>
       <input
+        ref={inputRef}
         type="range"
         min={min}
         max={max}
         step={step}
-        value={value}
+        {...(controlled ? { value } : { defaultValue })}
         onChange={(e) => onChange(Number(e.target.value))}
-        style={{ '--fill': `${percent}%`, '--accent': accent } as React.CSSProperties}
+        style={
+          {
+            '--fill': `${percent}%`,
+            '--accent': accent,
+          } as React.CSSProperties
+        }
         aria-label={`${label} ${symbol}`}
       />
       <div className="param-bounds">
         <span>
-          {format(min, 0)} {unit}
+          {min} {unit}
         </span>
         <span>
-          {format(max, 0)} {unit}
+          {max} {unit}
         </span>
       </div>
     </div>
@@ -94,96 +124,131 @@ function ParamSlider({
 }
 
 function App() {
-  const [v0, setV0] = useState(6)
-  const [a, setA] = useState(1.2)
-  const [t, setT] = useState(0)
+  const [v0, setV0] = useState(DEFAULT_V0)
+  const [a, setA] = useState(DEFAULT_A)
   const [playing, setPlaying] = useState(false)
-  const [speed, setSpeed] = useState(1)
-  const lastFrameRef = useRef<number | null>(null)
+  const [finished, setFinished] = useState(false)
+  const [speed, setSpeed] = useState(DEFAULT_SPEED)
 
+  // 高频变化的仿真状态放在 ref 中，避免每帧触发 React 重渲染
+  const simRef = useRef<Sim>({
+    t: 0,
+    v0: DEFAULT_V0,
+    a: DEFAULT_A,
+    playing: false,
+    speed: DEFAULT_SPEED,
+    lastTs: null,
+  })
+
+  const stageRef = useRef<HTMLCanvasElement>(null)
+  const chartRef = useRef<HTMLCanvasElement>(null)
+  const tInputRef = useRef<HTMLInputElement>(null)
+  const tValueRef = useRef<HTMLSpanElement>(null)
+  const tTextRef = useRef<HTMLSpanElement>(null)
+  const vTextRef = useRef<HTMLSpanElement>(null)
+  const xTextRef = useRef<HTMLSpanElement>(null)
+
+  // 唯一的动画循环：挂载时启动一次，卸载时销毁
   useEffect(() => {
-    if (!playing) {
-      lastFrameRef.current = null
-      return
-    }
     let raf = 0
-    const tick = (now: number) => {
-      if (lastFrameRef.current !== null) {
-        const dt = ((now - lastFrameRef.current) / 1000) * speed
-        setT((prev) => {
-          const next = Math.min(T_MAX, prev + dt)
-          if (next >= T_MAX) setPlaying(false)
-          return next
-        })
-      }
-      lastFrameRef.current = now
-      raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => {
-      cancelAnimationFrame(raf)
-      lastFrameRef.current = null
-    }
-  }, [playing, speed])
 
-  const vNow = velocity(v0, a, t)
-  const xNow = displacement(v0, a, t)
+    const renderFrame = () => {
+      const sim = simRef.current
+
+      const stage = prepareCanvas(stageRef.current)
+      if (stage) drawStage(stage.ctx, stage.width, stage.height, sim)
+      const chart = prepareCanvas(chartRef.current)
+      if (chart) drawChart(chart.ctx, chart.width, chart.height, sim)
+
+      const v = velocity(sim.v0, sim.a, sim.t)
+      const s = displacement(sim.v0, sim.a, sim.t)
+      setText(tTextRef.current, sim.t.toFixed(2))
+      setText(vTextRef.current, v.toFixed(2))
+      setText(xTextRef.current, s.toFixed(2))
+      setText(tValueRef.current, `${sim.t.toFixed(1)} s`)
+
+      const input = tInputRef.current
+      if (input && Number(input.value) !== Number(sim.t.toFixed(2))) {
+        input.value = String(sim.t)
+        input.style.setProperty('--fill', `${(sim.t / T_MAX) * 100}%`)
+      }
+    }
+
+    const frame = (now: number) => {
+      const sim = simRef.current
+      if (sim.playing) {
+        if (sim.lastTs !== null) {
+          // 仿真时间只在播放时累加；暂停时 lastTs 置空，仿真时间被冻结
+          const dt = Math.min((now - sim.lastTs) / 1000, 0.1) * sim.speed
+          sim.t = Math.min(T_MAX, sim.t + dt)
+          if (sim.t >= T_MAX) {
+            sim.playing = false
+            sim.lastTs = null
+            setPlaying(false)
+            setFinished(true)
+          }
+        }
+        if (sim.playing) sim.lastTs = now
+      }
+      renderFrame()
+      raf = requestAnimationFrame(frame)
+    }
+
+    raf = requestAnimationFrame(frame)
+    return () => cancelAnimationFrame(raf)
+  }, [])
+
+  const handleToggle = () => {
+    const sim = simRef.current
+    if (!sim.playing && sim.t >= T_MAX) sim.t = 0
+    sim.playing = !sim.playing
+    sim.lastTs = null
+    setFinished(false)
+    setPlaying(sim.playing)
+  }
+
+  const handleReset = () => {
+    const sim = simRef.current
+    sim.playing = false
+    sim.lastTs = null
+    sim.t = 0
+    sim.v0 = DEFAULT_V0
+    sim.a = DEFAULT_A
+    sim.speed = DEFAULT_SPEED
+    setPlaying(false)
+    setFinished(false)
+    setV0(DEFAULT_V0)
+    setA(DEFAULT_A)
+    setSpeed(DEFAULT_SPEED)
+  }
+
+  const handleV0 = (val: number) => {
+    simRef.current.v0 = val
+    setV0(val)
+  }
+
+  const handleA = (val: number) => {
+    simRef.current.a = val
+    setA(val)
+  }
+
+  const handleSpeed = (val: number) => {
+    simRef.current.speed = val
+    setSpeed(val)
+  }
+
+  const handleT = (val: number) => {
+    const sim = simRef.current
+    sim.playing = false
+    sim.lastTs = null
+    sim.t = val
+    setPlaying(false)
+    setFinished(false)
+  }
+
+  const turn = turningTime(v0, a)
   const vEnd = velocity(v0, a, T_MAX)
   const xEnd = displacement(v0, a, T_MAX)
-  const turningPoint = a !== 0 ? -v0 / a : null
-  const hasTurningPoint =
-    turningPoint !== null && turningPoint > 0 && turningPoint < T_MAX
-  const xExtremes = [0, xEnd]
-  if (hasTurningPoint && turningPoint !== null) {
-    xExtremes.push(displacement(v0, a, turningPoint))
-  }
-  const xMin = Math.min(...xExtremes)
-  const xMax = Math.max(...xExtremes)
-  const xSpan = Math.max(xMax - xMin, 10)
-  const xPad = xSpan * 0.16
-  const trackMin = xMin - xPad
-  const trackMax = xMax + xPad
-  const carPercent = ((xNow - trackMin) / (trackMax - trackMin)) * 100
-  const startPercent = ((0 - trackMin) / (trackMax - trackMin)) * 100
-  const xTicks = makeTicks(trackMin, trackMax, 8)
-  const wheelAngle = (xNow / 0.35) * (180 / Math.PI)
-
-  // v-t 图坐标
-  const W = 720
-  const H = 270
-  const pad = { left: 62, right: 22, top: 22, bottom: 38 }
-  const plotW = W - pad.left - pad.right
-  const plotH = H - pad.top - pad.bottom
-  const vValues = [v0, vEnd, 0]
-  if (hasTurningPoint && turningPoint !== null) vValues.push(0)
-  const vMin = Math.min(...vValues)
-  const vMax = Math.max(...vValues)
-  const vPad = Math.max((vMax - vMin) * 0.15, 2)
-  const vAxisMin = vMin - vPad
-  const vAxisMax = vMax + vPad
-  const toPx = (time: number) => pad.left + (time / T_MAX) * plotW
-  const toPy = (vel: number) =>
-    pad.top + ((vAxisMax - vel) / (vAxisMax - vAxisMin)) * plotH
-  const vTicks = makeTicks(vAxisMin, vAxisMax, 6)
-  const tTicks = makeTicks(0, T_MAX, 5)
-  const zeroY = toPy(0)
-  const curX = toPx(t)
-  const curY = toPy(vNow)
-  const endY = toPy(vEnd)
-  const startY = toPy(v0)
-  // 0 → t 的位移面积路径
-  const areaPath = `M ${toPx(0)} ${zeroY} L ${toPx(0)} ${startY} L ${curX} ${curY} L ${curX} ${zeroY} Z`
-  const areaSign = xNow >= 0 ? 'var(--pos)' : 'var(--neg)'
-
-  const togglePlay = () => {
-    if (!playing && t >= T_MAX) setT(0)
-    setPlaying((p) => !p)
-  }
-
-  const reset = () => {
-    setPlaying(false)
-    setT(0)
-  }
 
   return (
     <div className="app">
@@ -203,89 +268,44 @@ function App() {
           <div className="card-head">
             <h2>运动轨道</h2>
             <span className="badge">
-              {playing ? '播放中' : t >= T_MAX ? '已到达终点' : '已暂停'}
+              {playing ? '播放中' : finished ? '已到达终点' : '已暂停'}
             </span>
           </div>
 
-          <div className="track-wrap">
-            <div className="track-axis">
-              {xTicks.map((tick) => (
-                <div
-                  key={tick}
-                  className="tick"
-                  style={{ left: `${((tick - trackMin) / (trackMax - trackMin)) * 100}%` }}
-                >
-                  <span className="tick-line" />
-                  <span className="tick-label">{format(tick, 0)} m</span>
-                </div>
-              ))}
-              <div className="origin" style={{ left: `${startPercent}%` }}>
-                <span>起点 x=0</span>
-              </div>
-            </div>
-
-            <div className="road">
-              <div className="road-dashes" />
-              <div
-                className="car"
-                style={{
-                  left: `${carPercent}%`,
-                  transform: `translateX(-50%) scaleX(${vNow < 0 ? -1 : 1})`,
-                }}
-              >
-                <svg viewBox="0 0 120 62" width="120" height="62" aria-label="运动小车">
-                  <ellipse cx="60" cy="57" rx="48" ry="4" fill="rgba(15,23,42,.18)" />
-                  <path
-                    d="M12 44 L18 27 Q20 22 27 22 L74 22 Q82 22 88 29 L101 38 Q106 40 106 44 L106 48 L12 48 Z"
-                    fill="var(--car-body)"
-                    stroke="var(--car-stroke)"
-                    strokeWidth="2.5"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M28 26 L48 26 L48 39 L22 39 L25 29 Q26 26 28 26 Z M54 26 L72 26 Q78 26 82 31 L91 39 L54 39 Z"
-                    fill="var(--car-window)"
-                  />
-                  <rect x="101" y="38" width="6" height="5" rx="2" fill="#fbbf24" />
-                  <g style={{ transform: `rotate(${wheelAngle}deg)`, transformOrigin: '32px 48px' }}>
-                    <circle cx="32" cy="48" r="9" fill="#1e293b" stroke="#0f172a" strokeWidth="2" />
-                    <circle cx="32" cy="48" r="3.6" fill="#cbd5e1" />
-                    <line x1="32" y1="40" x2="32" y2="44" stroke="#94a3b8" strokeWidth="1.5" />
-                  </g>
-                  <g style={{ transform: `rotate(${wheelAngle}deg)`, transformOrigin: '86px 48px' }}>
-                    <circle cx="86" cy="48" r="9" fill="#1e293b" stroke="#0f172a" strokeWidth="2" />
-                    <circle cx="86" cy="48" r="3.6" fill="#cbd5e1" />
-                    <line x1="86" y1="40" x2="86" y2="44" stroke="#94a3b8" strokeWidth="1.5" />
-                  </g>
-                </svg>
-              </div>
-            </div>
-          </div>
+          <canvas ref={stageRef} className="stage-canvas" aria-label="小车运动动画" />
 
           <div className="readouts">
             <div className="readout">
               <span className="readout-label">当前时刻 t</span>
-              <strong>{format(t)} <small>s</small></strong>
+              <strong>
+                <span ref={tTextRef}>0.00</span> <small>s</small>
+              </strong>
             </div>
             <div className="readout accent-blue">
               <span className="readout-label">瞬时速度 v</span>
-              <strong>{format(vNow)} <small>m/s</small></strong>
+              <strong>
+                <span ref={vTextRef}>0.00</span> <small>m/s</small>
+              </strong>
             </div>
             <div className="readout accent-amber">
               <span className="readout-label">累计位移 x</span>
-              <strong>{format(xNow)} <small>m</small></strong>
+              <strong>
+                <span ref={xTextRef}>0.00</span> <small>m</small>
+              </strong>
             </div>
             <div className="readout">
               <span className="readout-label">加速度 a</span>
-              <strong>{format(a, 1)} <small>m/s²</small></strong>
+              <strong>
+                {a.toFixed(1)} <small>m/s²</small>
+              </strong>
             </div>
           </div>
 
           <div className="controls">
-            <button type="button" className="btn primary" onClick={togglePlay}>
+            <button type="button" className="btn primary" onClick={handleToggle}>
               {playing ? '⏸ 暂停' : '▶ 播放'}
             </button>
-            <button type="button" className="btn" onClick={reset}>
+            <button type="button" className="btn" onClick={handleReset}>
               ↺ 重置
             </button>
             <div className="speed-group" role="group" aria-label="播放倍速">
@@ -294,7 +314,7 @@ function App() {
                   key={s}
                   type="button"
                   className={`speed-btn ${speed === s ? 'active' : ''}`}
-                  onClick={() => setSpeed(s)}
+                  onClick={() => handleSpeed(s)}
                 >
                   {s}×
                 </button>
@@ -309,36 +329,54 @@ function App() {
             <h2>参数设置</h2>
           </div>
           <ParamSlider
-            label="初速度" symbol="v₀" unit="m/s"
-            value={v0} min={V0_MIN} max={V0_MAX} step={0.5}
-            onChange={setV0} accent="var(--blue)"
+            label="初速度"
+            symbol="v₀"
+            unit="m/s"
+            min={V0_MIN}
+            max={V0_MAX}
+            step={0.5}
+            value={v0}
+            accent="var(--blue)"
+            onChange={handleV0}
           />
           <ParamSlider
-            label="加速度" symbol="a" unit="m/s²"
-            value={a} min={A_MIN} max={A_MAX} step={0.2}
-            onChange={setA} accent="var(--amber)"
+            label="加速度"
+            symbol="a"
+            unit="m/s²"
+            min={A_MIN}
+            max={A_MAX}
+            step={0.2}
+            value={a}
+            accent="var(--amber)"
+            onChange={handleA}
           />
           <ParamSlider
-            label="时刻" symbol="t" unit="s"
-            value={t} min={0} max={T_MAX} step={0.05}
-            onChange={(val) => {
-              setPlaying(false)
-              setT(val)
-            }}
+            label="时刻"
+            symbol="t"
+            unit="s"
+            min={0}
+            max={T_MAX}
+            step={0.05}
+            defaultValue={0}
+            inputRef={tInputRef}
+            valueRef={tValueRef}
             accent="var(--green)"
+            onChange={handleT}
           />
           <div className="insight">
             <div className="insight-title">运动状态</div>
             <p>
               {a === 0
                 ? '加速度为 0，小车做匀速直线运动。'
-                : v0 * vEnd <= 0
-                  ? `小车在 t = ${format(turningPoint ?? 0, 2)} s 时速度减为零并反向。`
+                : turn !== null
+                  ? `小车在 t = ${turn.toFixed(2)} s 时速度减为零并反向。`
                   : a > 0
                     ? '速度与加速度同向，小车持续加速。'
                     : '小车沿当前方向减速运动。'}
             </p>
-            <p>在 {T_MAX} s 内：末速度 {format(vEnd, 1)} m/s，总位移 {format(xEnd, 1)} m。</p>
+            <p>
+              在 {T_MAX} s 内：末速度 {vEnd.toFixed(1)} m/s，总位移 {xEnd.toFixed(1)} m。
+            </p>
           </div>
         </aside>
 
@@ -350,52 +388,7 @@ function App() {
               <i className="dot amber" /> 位移面积（图线与 t 轴围成）
             </span>
           </div>
-          <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="速度时间图像">
-            {vTicks.map((val) => (
-              <g key={`v-${val}`}>
-                <line
-                  x1={pad.left} x2={W - pad.right}
-                  y1={toPy(val)} y2={toPy(val)}
-                  className={val === 0 ? 'axis-zero' : 'grid'}
-                />
-                <text x={pad.left - 10} y={toPy(val) + 4} className="axis-text" textAnchor="end">
-                  {format(val, 0)}
-                </text>
-              </g>
-            ))}
-            {tTicks.map((val) => (
-              <g key={`t-${val}`}>
-                <line
-                  x1={toPx(val)} x2={toPx(val)}
-                  y1={pad.top} y2={H - pad.bottom}
-                  className="grid"
-                />
-                <text x={toPx(val)} y={H - pad.bottom + 20} className="axis-text" textAnchor="middle">
-                  {format(val, 0)}
-                </text>
-              </g>
-            ))}
-            <text x={pad.left - 46} y={pad.top - 6} className="axis-title">v (m/s)</text>
-            <text x={W - pad.right} y={H - 6} className="axis-title" textAnchor="end">t (s)</text>
-
-            <path d={areaPath} fill={areaSign} fillOpacity="0.18" />
-            <line
-              x1={toPx(0)} y1={startY}
-              x2={toPx(T_MAX)} y2={endY}
-              className="v-line"
-            />
-            <line x1={curX} x2={curX} y1={pad.top} y2={H - pad.bottom} className="cursor-line" />
-            <circle cx={curX} cy={curY} r="6.5" className="cursor-dot" />
-            <circle cx={curX} cy={curY} r="11" className="cursor-halo" />
-            <rect x={Math.min(curX + 10, W - 128)} y={Math.max(curY - 32, 6)} width="118" height="24" rx="6" className="label-bg" />
-            <text
-              x={Math.min(curX + 18, W - 120)}
-              y={Math.max(curY - 16, 22)}
-              className="label-text"
-            >
-              t={format(t, 1)}s · v={format(vNow, 1)}
-            </text>
-          </svg>
+          <canvas ref={chartRef} className="chart-canvas" aria-label="速度时间图像" />
         </section>
       </main>
     </div>
