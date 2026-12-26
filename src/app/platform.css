@@ -1,0 +1,305 @@
+/*
+ * 平台层样式。
+ * 约定：全部类名使用 pl- 前缀，不复用模块样式类名（.app / .card / .btn 等），
+ * 避免平台层与模块层互相污染。
+ */
+
+.pl-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* —— 平台品牌头（非模块页） —— */
+.pl-header {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 28px 20px 12px;
+}
+
+.pl-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pl-brand-title {
+  font-size: 26px;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.pl-brand-en {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.pl-brand-desc {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* —— 模块页顶部的紧凑导航条 —— */
+.pl-bar {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 12px 20px 0;
+}
+
+.pl-crumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.pl-crumbs a {
+  color: var(--blue);
+  text-decoration: none;
+}
+
+.pl-crumbs a:hover {
+  text-decoration: underline;
+}
+
+.pl-crumb-sep {
+  color: var(--border);
+}
+
+.pl-crumb-current {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.pl-main {
+  flex: 1;
+  width: 100%;
+}
+
+.pl-section {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 12px 20px 48px;
+}
+
+.pl-title {
+  font-size: 24px;
+  margin: 0 0 6px;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.pl-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pl-lead {
+  margin: 0 0 20px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* —— 卡片网格 —— */
+.pl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.pl-card {
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.pl-card:hover {
+  border-color: var(--blue);
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.08);
+}
+
+.pl-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.pl-card-title {
+  font-size: 17px;
+  font-weight: 600;
+  margin: 0;
+  color: var(--text);
+}
+
+.pl-card-sub {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.pl-card-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.pl-card-meta {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* —— 状态徽章 —— */
+.pl-badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  white-space: nowrap;
+  color: var(--muted);
+  background: #f8fafc;
+}
+
+.pl-badge.available {
+  color: var(--green);
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+}
+
+.pl-badge.developing {
+  color: var(--blue);
+  border-color: #bfdbfe;
+  background: #eff6ff;
+}
+
+.pl-badge.testing {
+  color: var(--amber);
+  border-color: #fde68a;
+  background: #fffbeb;
+}
+
+/* —— 说明页 / 空状态 —— */
+.pl-notice {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px 24px;
+  max-width: 680px;
+}
+
+.pl-notice-title {
+  font-size: 22px;
+  margin: 0 0 10px;
+  color: var(--text);
+}
+
+.pl-notice-text {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.pl-actions {
+  margin-top: 18px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pl-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.pl-btn:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.pl-btn.primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+
+.pl-btn.primary:hover {
+  color: #fff;
+  opacity: 0.92;
+}
+
+.pl-empty {
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.pl-loading {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 32px 20px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.pl-footer {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 16px 20px 32px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .pl-header {
+    padding-top: 20px;
+  }
+
+  .pl-brand-title {
+    font-size: 22px;
+  }
+
+  .pl-title {
+    font-size: 20px;
+  }
+}

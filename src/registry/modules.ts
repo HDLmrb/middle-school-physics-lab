@@ -1,0 +1,24 @@
+import type { ModuleMeta } from './types'
+
+/**
+ * 模块注册中心（第三层）。
+ *
+ * 每个模块必须通过 categoryId 归属到已注册的分类；访问路径由注册中心按
+ * `/{categoryId}/{id}` 推导，因此模块永远拥有独立且与归属一致的路径。
+ *
+ * 新增模块只需在此登记，所属分类页与学科页会自动展示。
+ */
+export const MODULES: ModuleMeta[] = [
+  {
+    id: 'uniform-acceleration',
+    categoryId: 'kinematics',
+    title: '匀变速直线运动',
+    description:
+      '调节初速度、加速度与运动时间，观察小车运动、实时物理量与 s-t、v-t、a-t 三张联动图像。',
+    type: 'simulation',
+    status: 'available',
+    version: '2.0.0',
+    // 阶段 3 迁移后改为模块目录内的入口文件
+    loader: () => import('../App'),
+  },
+]
