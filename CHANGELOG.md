@@ -37,7 +37,8 @@
 ### 验收
 
 - 注册中心自动化测试 30 / 30；平台冒烟 21 / 21；V2.0 全量回归 32 / 32；新增学科接入能力（testing / available）各 15 / 15；变异拦截 8 / 8；三视口模块 DOM 哈希与尺寸与改造前一致，像素差 ≤ 48、最大通道差值 1/255；lint 0 error、1 条既有警告；生产构建通过。
-- 明细见 `docs/ACCEPTANCE_TESTS.md`。
+- 线上生产环境最终验收：平台层 26 / 26、V2.0 模型 32 / 32 全部通过；线上服务采用 `vite preview` 提供 SPA History API fallback，沿用原分享链接。
+- 明细见 `docs/ACCEPTANCE_TESTS.md` 与 `docs/DEPLOYMENT_GUIDE.md`。
 
 ### 明确不做
 

@@ -9,8 +9,9 @@
 | 部署平台 | WorkBuddy 应用发布（内置「发布为应用」能力，支持自定义单端口启动命令） |
 | 部署形态 | Vite 生产构建产物（`dist/`），由单端口 HTTP 服务提供 |
 | 线上地址 | https://a5e41e3fa4a144ebc.app.workbuddy.host/?sharecode=IJTCBJ2HCR |
-| 当前线上启动方式 | `python3 -m http.server 3000 --bind 0.0.0.0 --directory <项目>/dist` |
-| 实测限制 | 根路径返回 V3 构建产物（HTTP 200），但**深路径 `/kinematics/uniform-acceleration` 直接返回 404**：`python http.server` 不支持 SPA History API fallback |
+| 当前线上启动方式 | `pnpm --dir /workspace/kinematics-lab preview --port 3000 --host 0.0.0.0 --strictPort`（Vite preview，SPA fallback） |
+| 部署状态 | V3.0.0 已沿用原分享链接发布；深路径与懒加载分包实测均返回 200，线上平台层 26/26、V2.0 模型 32/32 通过 |
+| 已解决的实测限制 | 改造前 `python http.server` 对深路径返回 404；切换为 `vite preview` 后已支持 SPA History API fallback |
 | 环境变量 | **无**（不读取任何环境变量） |
 | 后端 / 数据库 | **无**（纯前端，不存储用户数据） |
 
@@ -37,8 +38,11 @@ V3 使用 React Router `BrowserRouter`，要求托管服务满足：
 node /root/.codebuddy/skills/sites/scripts/publish.js \
   --dir <项目绝对路径> \
   --language node \
+  --install-cmd "" \
   --start-cmd "pnpm --dir <项目绝对路径> preview --port 3000 --host 0.0.0.0 --strictPort"
 ```
+
+> **线上网关说明**：新浏览器会话首次访问需带分享链接中的 `?sharecode=...`；进入后网关下发 `__wb_rsc` 会话 Cookie（30 天），会话内点击内部链接后刷新仍为 200。无 Cookie 直接访问不带 `sharecode` 的内页会被网关返回 403，这是托管平台鉴权行为，与应用路由无关。
 
 `vite preview` 默认以 SPA 模式运行，对非静态路径返回 `index.html`，对 `/assets/*` 返回真实文件。发布脚本复用同一 `runtimeId` 与 `appName`，因此**沿用现有分享链接**。
 
@@ -76,6 +80,7 @@ ss -tlnp | grep ':3000'
 node /root/.codebuddy/skills/sites/scripts/publish.js \
   --dir /workspace/kinematics-lab \
   --language node \
+  --install-cmd "" \
   --start-cmd "pnpm --dir /workspace/kinematics-lab preview --port 3000 --host 0.0.0.0 --strictPort"
 ```
 
