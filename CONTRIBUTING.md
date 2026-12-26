@@ -8,9 +8,10 @@
 2. **不破坏已验收功能**：改动后必须重跑回归（见下）。
 3. **不重建项目、不更换技术架构**（React + TypeScript + Vite）。
 4. **不擅自大规模重构**：发现结构性问题先报告并给出方案。
-5. **物理公式只写在 `src/physics.ts`**（新模块在 `src/physics/<模块>.ts`），绘制与组件不得重复实现。
-6. **不伪造测试结果**：未测的写「未测试」。
-7. **文档与代码同步**：改代码必须同步更新对应文档。
+5. **物理公式只写在模块内的 `physics.ts`**（如 `src/modules/kinematics/uniform-acceleration/physics.ts`），绘制与组件不得重复实现。
+6. **三层注册驱动**：新增学科、分类或模块按 `docs/REGISTRY_GUIDE.md` 登记，不在页面组件中硬编码；平台样式用 `pl-` 前缀，模块裸元素选择器收敛到模块根容器。
+7. **不伪造测试结果**：未测的写「未测试」。
+8. **文档与代码同步**：改代码必须同步更新对应文档。
 
 ## 二、开发流程
 
@@ -26,6 +27,8 @@ pnpm install --frozen-lockfile
 pnpm dev
 
 # 4. 构建与检查（必须通过）
+pnpm check:registry   # 三层注册引用完整性校验（build 前置已包含）
+pnpm test:registry    # 注册中心自动化测试
 pnpm build
 pnpm lint
 
@@ -38,8 +41,11 @@ git commit -m "feat: 说明改了什么、为什么"
 
 ## 三、提交前必做验证
 
+- [ ] `pnpm check:registry` 与 `pnpm test:registry` 通过
 - [ ] `pnpm build` 通过（无类型错误）
 - [ ] `pnpm lint` 无 error
+- [ ] 主页 / 学科页 / 分类页 / 模块页 / 未开放页 / 404 与面包屑正常
+- [ ] 模块深链接直接访问与刷新正常
 - [ ] 浏览器实测：播放连续、暂停不跳变、继续从原位置、重置回到初始
 - [ ] 物理数值可复核（提供参数 → 预期值 → 实测值）
 - [ ] 三图联动同步，负值正确显示

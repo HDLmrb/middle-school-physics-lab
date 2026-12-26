@@ -1,33 +1,38 @@
 # 模块指南（MODULE_GUIDE）
 
 > 记录每个实验模块的使用方法与代码入口。
-> 当前只有 1 个实验模块（匀变速直线运动）。
+> 当前只有 1 个已开放模块：物理 / 运动学 / 匀变速直线运动。
+> 模块路径均相对于 `src/modules/kinematics/uniform-acceleration/`。
 
 ---
 
-## 模块 1：匀变速直线运动（v2.0.0，已验收）
+## 模块 1：匀变速直线运动（物理 / 运动学，v2.0.0，已验收）
 
 ### 1.1 模块入口
 
 | 项 | 位置 |
 |---|---|
-| 页面入口 | `index.html` → `src/main.tsx` → `src/App.tsx`（`export default function App()`） |
-| 路由 | 无路由，单页单模块 |
+| 平台入口 | `index.html` → `src/main.tsx` → `src/app/PlatformApp.tsx` |
+| 注册项 | `src/registry/modules.ts`（`id: uniform-acceleration`，`categoryId: kinematics`，`status: available`，`version: 2.0.0`） |
+| 模块懒加载 | `loader: () => import('../modules/kinematics/uniform-acceleration/App')` |
+| 路由 | `/kinematics/uniform-acceleration`（两级路径，学科归属由注册层级反查） |
+| 模块页面 | `src/modules/kinematics/uniform-acceleration/App.tsx`（`export default function App()`） |
 | 页面标题 | 匀变速直线运动 · 物理交互实验 |
+| 面包屑 | 平台 / 物理 / 运动学 / 匀变速直线运动（由注册数据生成） |
 
 ### 1.2 界面结构
 
-自上而下：
+自上而下（平台面包屑条之下）：
 
 1. **顶栏**：实验室名称与版本、模块标题、公式提示（v = v₀ + a·t，s = v₀·t + ½·a·t²）
-2. **典型实验预设条**（`src/components/PresetBar.tsx`）
+2. **典型实验预设条**（`components/PresetBar.tsx`）
 3. **运动轨道卡片**：Canvas 动画 + 实时物理量 + 播放控制 + 时间控制
 4. **实验参数卡片**：v₀ / a / T 三个参数控件 + 运动状态提示
 5. **运动学图像联动卡片**：s-t、v-t、a-t 三张图
 
 ### 1.3 参数控制
 
-组件：`src/components/ParamControl.tsx`（三个实例：初速度、加速度、实验时间）
+组件：`components/ParamControl.tsx`（三个实例：初速度、加速度、实验时间）
 
 | 控件 | 说明 |
 |---|---|
@@ -42,7 +47,7 @@
 
 ### 1.4 小车动画
 
-绘制代码：`src/draw/stage.ts`（`drawStage`）
+绘制代码：`draw/stage.ts`（`drawStage`）
 
 | 元素 | 说明 |
 |---|---|
@@ -82,7 +87,7 @@ t、v、s、累计路程每帧通过 ref 直接写入 DOM；v₀、a 随参数 s
 
 ### 1.7 三张图像
 
-绘制代码：`src/draw/charts.ts`（`drawMotionChart`，三图共用同一函数）
+绘制代码：`draw/charts.ts`（`drawMotionChart`，三图共用同一函数）
 
 | 图 | 纵轴 | 曲线 | 颜色 |
 |---|---|---|---|
@@ -96,7 +101,7 @@ Canvas 高度固定 220 px；网格为 `repeat(auto-fit, minmax(290px, 1fr))`，
 
 ### 1.8 典型实验预设
 
-`src/components/PresetBar.tsx` 的 `PRESETS`：
+`components/PresetBar.tsx` 的 `PRESETS`：
 
 | id | 名称 | 参数 |
 |---|---|---|
@@ -110,7 +115,7 @@ Canvas 高度固定 220 px；网格为 `repeat(auto-fit, minmax(290px, 1fr))`，
 
 ### 1.9 运动状态提示
 
-参数卡片底部的「运动状态」文字（`App.tsx` 的 `.insight`）：
+参数卡片底部的「运动状态」文字（`App.tsx` 的 `.insight`，位于模块目录）：
 
 - a = 0 → 「加速度为 0，小车做匀速直线运动。」
 - 存在折返点 → 「小车在 t = X.XX s 时速度减为零并反向。」
@@ -123,14 +128,17 @@ Canvas 高度固定 220 px；网格为 `repeat(auto-fit, minmax(290px, 1fr))`，
 
 ## 新增实验模块的开发规范
 
-1. **物理先行**：先在 `src/physics/<模块>.ts` 实现模型，并在 `docs/PHYSICS_MODELS.md` 登记公式、单位、正负方向约定、精度与验证用例。
-2. **单一数据源**：绘制代码只接收物理状态，不写公式；不得在组件里重复实现公式。
-3. **统一时钟**：时间推进走 `src/simulation.ts`（或遵循同样的「单一 rAF 循环 + 暂停冻结」规则），动画与图像读取同一个仿真时间。
-4. **高频状态用 ref**：每帧变化的数据放 `useRef`，避免每帧触发 React 重渲染。
-5. **参数控件复用** `ParamControl`（滑块 + 输入框 + 暂存/应用分离）。
-6. **坐标映射统一**：物理→屏幕换算集中在 `src/view.ts` 或同类模块，标尺、物体尺寸、箭头使用同一 `scale`。
-7. **触屏友好**：按钮与输入框最小高度 44 px，输入框字号 ≥ 16 px，不依赖 hover。
-8. **每阶段实测**：新增模块必须用真实浏览器测试物理数值、动画连续性、暂停/继续/重置与图像联动，结果写入 `docs/ACCEPTANCE_TESTS.md`。
-9. **文档同步**：同步更新 `MODULE_GUIDE.md`、`DEVELOPMENT_STATUS.md`、`CHANGELOG.md`。
+1. **三层登记先行**：按 [docs/REGISTRY_GUIDE.md](./REGISTRY_GUIDE.md) 确认学科与分类已注册，再在 `src/registry/modules.ts` 追加模块元数据与 `loader`；路径由 `/{categoryId}/{id}` 推导，不硬编码。
+2. **目录约定**：模块代码放在 `src/modules/<categoryId>/<moduleId>/`，入口组件默认导出；不修改其他学科或模块的代码。
+3. **物理先行**：在模块目录内实现 `physics.ts`，并在 `docs/PHYSICS_MODELS.md` 登记公式、单位、正负方向约定、精度与验证用例。
+4. **单一数据源**：绘制代码只接收物理状态，不写公式；不得在组件里重复实现公式。
+5. **统一时钟**：时间推进走模块内 `simulation.ts`（或遵循同样的「单一 rAF 循环 + 暂停冻结」规则），动画与图像读取同一个仿真时间。
+6. **高频状态用 ref**：每帧变化的数据放 `useRef`，避免每帧触发 React 重渲染。
+7. **参数控件**：可复用现有 `ParamControl` 的思路（滑块 + 输入框 + 暂存/应用分离）。
+8. **坐标映射统一**：物理→屏幕换算集中在模块内 `view.ts` 或同类文件，标尺、物体尺寸、箭头使用同一 `scale`。
+9. **样式隔离**：平台样式统一 `pl-` 前缀；模块内裸元素选择器收敛到模块根容器（如 `.app h1`），避免污染平台页。
+10. **触屏友好**：按钮与输入框最小高度 44 px，输入框字号 ≥ 16 px，不依赖 hover。
+11. **每阶段实测**：新增模块必须用真实浏览器测试注册展示、独立路由、懒加载、面包屑、深链接刷新，以及物理数值、动画连续性、暂停/继续/重置与图像联动，结果写入 `docs/ACCEPTANCE_TESTS.md`。
+12. **校验与文档同步**：执行 `pnpm check:registry && pnpm test:registry && pnpm build && pnpm lint`；同步更新 `MODULE_GUIDE.md`、`DEVELOPMENT_STATUS.md`、`CHANGELOG.md`。
 
 详细开发纪律见 `docs/DEVELOPMENT_GUIDE.md`。

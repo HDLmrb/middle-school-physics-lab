@@ -1,6 +1,6 @@
 # 物理模型（PHYSICS_MODELS）
 
-> 本文记录**已实现**的物理模型。所有公式以 `src/physics.ts` 的实际代码为准。
+> 本文记录**已实现**的物理模型。所有公式以 `src/modules/kinematics/uniform-acceleration/physics.ts` 的实际代码为准；下文中 `src/physics.ts` 等路径均相对于模块目录 `src/modules/kinematics/uniform-acceleration/`（物理模型内容自 v2.0.0 未变）。
 > 新增实验时，必须在此文档补充对应章节（公式、单位、正负约定、图像数据来源）。
 
 ---

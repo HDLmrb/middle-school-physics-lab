@@ -5,7 +5,7 @@
 
 ## 一、开始之前
 
-1. **先读文档，再动代码**。至少读完：`README.md` → `docs/PROJECT_OVERVIEW.md` → `docs/TECHNICAL_ARCHITECTURE.md` → `docs/PHYSICS_MODELS.md` → `DEVELOPMENT_STATUS.md` → `docs/ACCEPTANCE_TESTS.md`。接手流程详见 `AI_HANDOVER.md`。
+1. **先读文档，再动代码**。至少读完：`README.md` → `docs/PROJECT_OVERVIEW.md` → `docs/REGISTRY_GUIDE.md` → `docs/TECHNICAL_ARCHITECTURE.md` → `docs/PHYSICS_MODELS.md` → `DEVELOPMENT_STATUS.md` → `docs/ACCEPTANCE_TESTS.md`。接手流程详见 `AI_HANDOVER.md`。
 2. **检查 Git 工作区**：先执行 `git status`，确认是否有未提交修改；执行 `git log --oneline | head` 了解最近提交。
 3. **以仓库最新代码与文档为准**，不要凭旧聊天记录推断项目状态。
 4. **发现文档与代码不一致时**：先核实，再更新文档（或报告），不要假装一致。
@@ -17,6 +17,8 @@
 | 随意重建项目 | 会丢失 Git 历史与已验收行为 |
 | 随意更换技术架构（React + TypeScript + Vite） | 项目约束，禁止更换 |
 | 破坏已验收功能 | 见 `DEVELOPMENT_STATUS.md` 的「已完成并验收」 |
+| 在页面组件中硬编码学科、分类或模块 | 违反三层注册驱动原则，新增学科将出现展示遗漏 |
+| 新增内容后不跑 `pnpm check:registry` | 悬空引用或跨学科错误归属会破坏平台 |
 | 在动画/图表组件里重复实现物理公式 | 违反「唯一物理源」原则，会导致数值不一致 |
 | 引入第二个 `requestAnimationFrame` 循环 | 会造成多重循环、速度成倍加快 |
 | 每帧 `setState` 触发整树重渲染 | 会拖慢渲染、造成动画卡顿 |
@@ -30,8 +32,8 @@
 1. **先备份 / 建提交点**：重要修改前先 `git commit` 当前状态，或打标签。
 2. **小步修改**：一次只改一个模块，改完立即验证。
 3. **每完成一个核心模块就做浏览器实际测试**，不要攒到最后。
-4. **修改后必须执行生产构建**：`pnpm build`（含 `tsc -b` 类型检查）。
-5. **同步更新文档**：`CHANGELOG.md`、`DEVELOPMENT_STATUS.md`、`docs/ACCEPTANCE_TESTS.md`，必要时更新 `AI_HANDOVER.md` 与相关技术文档。
+4. **修改后必须执行注册校验与生产构建**：`pnpm check:registry && pnpm test:registry && pnpm build`（含 `tsc -b` 类型检查）。
+5. **同步更新文档**：`CHANGELOG.md`、`DEVELOPMENT_STATUS.md`、`docs/ACCEPTANCE_TESTS.md`，必要时更新 `AI_HANDOVER.md`、`docs/REGISTRY_GUIDE.md` 与相关技术文档。
 
 ## 四、必须测试的内容
 
@@ -39,6 +41,8 @@
 
 | 类别 | 必测项 |
 |---|---|
+| 三层注册 | `pnpm check:registry` 与 `pnpm test:registry` 通过；主页 / 学科页 / 分类页 / 模块页 / 未开放页 / 404 与面包屑正确 |
+| 路由与深链接 | 模块页直接访问与刷新正常；浏览器前进 / 后退正常 |
 | 物理计算 | 提供可复核的测试数据（参数 → 预期值 → 实测值），至少覆盖正/负/零参数与折返情形 |
 | 动画 | 点击播放后小车连续移动；暂停不跳变；继续从原位置；重置回到初始 |
 | 同步 | 读数、小车位置、标尺、三张图像使用同一仿真时间 |
@@ -50,7 +54,7 @@
 
 ## 五、物理计算规范
 
-1. 所有公式集中在 `src/physics.ts`（新模块在 `src/physics/<模块>.ts`），并在 `docs/PHYSICS_MODELS.md` 登记。
+1. 所有公式集中在模块目录内的 `physics.ts`（如 `src/modules/kinematics/uniform-acceleration/physics.ts`），并在 `docs/PHYSICS_MODELS.md` 登记。
 2. 明确记录：物理量定义、单位、正负方向约定、初始条件、精度、位移与路程的区别、负值处理、图像数据来源。
 3. 物理量必须由解析公式按当前仿真时间计算，**不要逐帧积分累加**（避免长时间运行漂移）。
 4. 显示精度统一（读数 `toFixed(2)`），计算过程不做中间舍入。
@@ -92,9 +96,11 @@
 ```bash
 pnpm install --frozen-lockfile   # 按 lockfile 安装依赖
 pnpm dev                         # 启动开发服务器（默认 5173）
-pnpm build                       # 类型检查 + 生产构建
+pnpm check:registry              # 三层注册引用完整性校验
+pnpm test:registry               # 注册中心自动化测试
+pnpm build                       # 校验 + 类型检查 + 生产构建
 pnpm lint                        # 静态检查
-pnpm preview                     # 预览生产构建产物
+pnpm preview                     # 预览生产构建产物（SPA fallback）
 
 git status
 git log --oneline | head

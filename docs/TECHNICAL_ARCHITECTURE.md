@@ -1,63 +1,143 @@
 # 技术架构（TECHNICAL_ARCHITECTURE）
 
 > 本文依据 `src/` 实际源代码撰写，所有文件路径、函数名、行为均可在代码中核对。
-> 撰写时核对版本：`v2.0.0`。
+> 核对版本：`3.0.0`（平台层） + `v2.0.0`（匀变速直线运动模块）。
 
 ## 1. 技术栈
 
 | 层 | 选型 | 版本（package.json） | 用途 |
 |---|---|---|---|
-| UI 框架 | React | ^19.3.1 | 页面结构、参数面板、按钮等低频 UI |
-| 语言 | TypeScript | ~7.1.2 | 物理量、仿真状态、绘制参数的类型约束 |
-| 构建 | Vite | ^8.4.5 | 开发服务器、生产构建 |
+| UI 框架 | React | ^19.3.1 | 平台页面、模块 UI、参数面板、按钮等低频 UI |
+| 路由 | React Router | ^7.18.8 | 平台两级路由、面包屑与浏览器历史 |
+| 语言 | TypeScript | ~7.1.2 | 注册元数据、物理量、仿真状态、绘制参数的类型约束 |
+| 构建 | Vite | ^8.4.5 | 开发服务器、生产构建、模块懒加载分包 |
 | 渲染 | Canvas 2D | 浏览器原生 | 小车动画、标尺、三张图像 |
-| 动画 | requestAnimationFrame | 浏览器原生 | 唯一动画循环 |
+| 动画 | requestAnimationFrame | 浏览器原生 | 模块内唯一动画循环 |
 | 包管理 | pnpm | 12.16.1（lockfile 锁定） | 依赖安装，保留 `pnpm-lock.yaml` |
 | Lint | oxlint | ^1.98.0 | 静态检查 |
+| 注册校验测试 | Node 内置 `node --test` | — | 三层注册校验与接入示例测试（零新增依赖） |
 
-无第三方图表库、无动画库、无状态管理库。三张图像与小车全部由自研 Canvas 绘制代码完成。
+无第三方图表库、无动画库、无状态管理库、无后端与数据库。平台不包含学生账号、学习进度、题库、在线测评与教学管理。
 
 ## 2. 目录结构
 
 ```
 kinematics-lab/
-├── index.html                  页面入口（lang=zh-CN，标题「匀变速直线运动 · 物理交互实验」）
-├── package.json                依赖与脚本（dev / build / lint / preview）
+├── index.html                  页面入口（lang=zh-CN，标题「中学科学互动实验室 · Interactive Science Lab」）
+├── package.json                依赖与脚本（dev / check:registry / test:registry / build / lint / preview）
 ├── pnpm-lock.yaml              依赖版本锁定，保证可复现安装
 ├── vite.config.ts              Vite 配置（react 插件、host 0.0.0.0、allowedHosts）
-├── tsconfig.json               TS 项目引用
-├── tsconfig.app.json           浏览器端 TS 配置
-├── tsconfig.node.json          Vite 配置文件的 TS 配置
-├── .oxlintrc.json              Lint 规则
-├── .gitignore
+├── tsconfig.json / tsconfig.app.json / tsconfig.node.json
+├── .oxlintrc.json / .gitignore
 ├── public/
 │   ├── favicon.svg             页面图标（index.html 引用）
 │   └── icons.svg               当前未被引用（模板遗留，见 DEVELOPMENT_STATUS.md）
+├── scripts/
+│   ├── check-registry.mjs      构建前注册引用完整性校验
+│   └── registry.test.mjs       注册中心与接入示例自动化测试
 ├── src/
-│   ├── main.tsx                React 挂载入口（10 行）
-│   ├── App.tsx                 页面骨架 + 唯一 rAF 循环 + 参数应用（444 行）
-│   ├── App.css                 布局、控件、响应式（586 行）
-│   ├── index.css               全局 CSS 变量与基础样式（33 行）
-│   ├── physics.ts              【唯一物理源】公式、采样序列、刻度工具（153 行）
-│   ├── simulation.ts           【唯一时钟】仿真时间推进、跳转、单步（63 行）
-│   ├── view.ts                 标尺显示范围、物理坐标→屏幕坐标映射（98 行）
-│   ├── draw/
-│   │   ├── stage.ts            轨道 Canvas：标尺、路面、小车、位移箭头、速度箭头（317 行）
-│   │   └── charts.ts           s-t / v-t / a-t 三图绘制（同一函数、同一数据）（209 行）
-│   ├── components/
-│   │   ├── ParamControl.tsx    滑块 + 数值输入框，暂存值与已应用值分离（172 行）
-│   │   └── PresetBar.tsx       5 个典型实验预设（66 行）
+│   ├── main.tsx                React 挂载入口（挂载 PlatformApp）
+│   ├── index.css               模块共享的全局 CSS 变量与基础样式
+│   ├── registry/               【三层注册中心】
+│   │   ├── types.ts            DisciplineMeta / CategoryMeta / ModuleMeta / RegistryStatus 等类型
+│   │   ├── disciplines.ts      学科注册（physics available；其余四科 planned）
+│   │   ├── categories.ts       分类注册（通过 disciplineId 归属学科）
+│   │   ├── modules.ts          模块注册（通过 categoryId 归属分类，含懒加载 loader）
+│   │   ├── validate.ts         引用完整性、唯一性、命名空间、路径归属与状态校验
+│   │   └── index.ts            组合查询 API + 启动期 assertRegistryValid
+│   ├── app/                    【平台外壳】
+│   │   ├── PlatformApp.tsx     BrowserRouter + Routes
+│   │   ├── PlatformLayout.tsx  品牌头 / 面包屑条 / 主区域 / 页脚
+│   │   └── platform.css        平台样式（统一 pl- 前缀）
+│   ├── pages/                  【注册驱动页面】
+│   │   ├── HomePage.tsx        学科列表
+│   │   ├── TopLevelPage.tsx    /:id 分派学科页或分类页
+│   │   ├── DisciplinePage.tsx  分类列表
+│   │   ├── CategoryPage.tsx    模块列表
+│   │   ├── ModulePage.tsx      模块宿主（按 loader 懒加载）
+│   │   ├── ComingSoonPage.tsx  未开放说明页
+│   │   └── NotFoundPage.tsx    404
+│   ├── core/                   【平台共享 UI 与工具】
+│   │   ├── labels.ts           平台中英文名称
+│   │   ├── hooks/useDocumentTitle.ts
+│   │   └── components/         StatusBadge / EntryCard / Breadcrumbs
+│   ├── modules/
+│   │   └── kinematics/uniform-acceleration/   【V2.0 匀变速直线运动模块】
+│   │       ├── App.tsx         页面骨架 + 唯一 rAF 循环 + 参数应用
+│   │       ├── App.css         模块布局、控件、响应式（裸 h1 已收敛为 .app h1）
+│   │       ├── physics.ts      【唯一物理源】公式、采样序列、刻度工具
+│   │       ├── simulation.ts   【唯一时钟】仿真时间推进、跳转、单步
+│   │       ├── view.ts         标尺显示范围、物理坐标→屏幕坐标映射
+│   │       ├── draw/stage.ts   轨道 Canvas：标尺、路面、小车、位移箭头、速度箭头
+│   │       ├── draw/charts.ts  s-t / v-t / a-t 三图绘制（同一函数、同一数据）
+│   │       └── components/     ParamControl.tsx / PresetBar.tsx
 │   └── assets/                 hero.png / react.svg / vite.svg（模板遗留，当前未被引用）
-└── docs/                       本文档所在目录
+└── docs/                       本文档所在目录（含 REGISTRY_GUIDE.md）
 ```
 
-## 3. 核心设计原则：一份数据，多处呈现
+## 3. 三层注册架构（平台核心）
 
-本项目最重要的架构约束是：
+### 3.1 层级与引用关系
 
-> **物理计算只允许出现在 `src/physics.ts`。动画、实时读数、标尺、三张图像全部从同一份仿真状态读取，不允许各自计算。**
+```
+Discipline（学科）  ← Category（分类，disciplineId）
+                          ← Module（模块，categoryId）
+```
 
-实现方式：
+- 学科注册中心 `disciplines.ts`：管理 `physics`（available）与 `chemistry` / `biology` / `geography` / `astronomy`（planned）。
+- 分类注册中心 `categories.ts`：物理下七个分类（运动学 available，其余六个 planned），每个分类通过 `disciplineId` 指向已注册学科。
+- 模块注册中心 `modules.ts`：当前仅 `uniform-acceleration`（available，v2.0.0），通过 `categoryId` 指向 `kinematics`。
+
+查询 API 全部集中在 `src/registry/index.ts`：`getDisciplines`、`getDiscipline`、`getCategories`、`getCategory`、`getModules`、`getModule`、`getModulePath`、`getDisciplineOfCategory`、`getDisciplineOfModule`、`resolveTopLevel`。页面组件不得绕过该 API 直接硬编码学科、分类或模块。
+
+### 3.2 启动期与构建期校验
+
+`validate.ts` 的 `validateRegistry(REGISTRY)` 在 `src/registry/index.ts` 模块加载时立即执行；`scripts/check-registry.mjs` 在 `pnpm build` 前置再次执行，任一错误直接阻断：
+
+- id 格式（小写字母、数字、连字符）、各层 id 唯一、模块路径唯一；
+- **学科 id 与分类 id 共享顶层命名空间，必须互斥**，保证 `/:id` 解析无歧义；
+- 分类的 `disciplineId`、模块的 `categoryId` 不得悬空；
+- 显式 `path` 必须等于 `/{categoryId}/{id}`，防止归属与路径不一致；
+- `available` 模块必须有 `loader`，`planned` 模块不得有 `loader`；
+- `available` 分类至少有一个 `available` / `testing` 模块，`available` 学科至少有一个分类；
+- 未开放学科（`planned`）下不得把分类或模块标为可用，拦截跨学科错误归属。
+
+自动化覆盖见 `scripts/registry.test.mjs`（30 项，含「新增学科接入示例」）。
+
+### 3.3 样式隔离
+
+- 平台样式 `src/app/platform.css` 所有类名统一 `pl-` 前缀；
+- 模块样式不得使用与平台冲突的全局类名或裸元素选择器；V3 阶段已将模块 `App.css` 两处裸 `h1` 收敛为 `.app h1`（含 820px 媒体查询内规则），模块页视觉与 DOM 零变化。
+
+## 4. 路由与页面（平台层）
+
+采用**两级模块路径**，URL 不含学科前缀，学科归属由注册层级反查供面包屑与导航使用：
+
+| 路径 | 组件 | 行为 |
+|---|---|---|
+| `/` | `HomePage` | 展示全部学科及状态（`physics` 已开放，其余「即将开放」） |
+| `/:first` | `TopLevelPage` | 调用 `resolveTopLevel(id)` 无歧义分派 `DisciplinePage` 或 `CategoryPage`；未命中进入 404 |
+| `/physics` | `DisciplinePage` | 展示物理七大分类及状态 |
+| `/kinematics` | `CategoryPage` | 展示运动学分类下的模块 |
+| `/kinematics/uniform-acceleration` | `ModulePage` → `ModuleHost` | 按 `loader` 懒加载模块组件，独立分包 |
+| `/chemistry` 等 planned 学科 | `ComingSoonPage` | 统一未开放说明页，不出现空白或错误 |
+| `*` | `NotFoundPage` | 404 页面 |
+
+`PlatformLayout` 根据路径段数量切换外观：主页显示平台品牌头与页脚；其余页面显示紧凑面包屑条，把版面主导权留给模块自身。`Breadcrumbs` 由 `getDisciplineOfCategory` / `getDisciplineOfModule` / `resolveTopLevel` 生成，标签为「平台 / 学科 / 分类 / 模块」。
+
+部署侧必须提供 SPA History API fallback（所有非静态资源路径返回 `index.html`），详见 `docs/DEPLOYMENT_GUIDE.md`。
+
+## 5. 模块接入原则
+
+新增学科、分类或模块时，**只追加对应注册数据与模块代码**，不修改其他学科的注册数据、模块代码或平台页面主体；路径由 `getModulePath()` 推导。完整字段、接入步骤与示例见 [docs/REGISTRY_GUIDE.md](./REGISTRY_GUIDE.md)。
+
+---
+
+以下内容描述**匀变速直线运动模块**的实现（路径均相对于 `src/modules/kinematics/uniform-acceleration/`），其计算与动画机制自 v2.0.0 冻结，V3 迁移未改动。
+
+## 6. 核心设计原则：一份数据，多处呈现
+
+> **物理计算只允许出现在模块内的 `physics.ts`。动画、实时读数、标尺、三张图像全部从同一份仿真状态读取，不允许各自计算。**
 
 | 共享对象 | 定义位置 | 消费者 |
 |---|---|---|
@@ -68,7 +148,7 @@ kinematics-lab/
 
 `draw/stage.ts` 与 `draw/charts.ts` **不包含任何物理公式**，只接收 `state` 与 `series` 并绘制。
 
-## 4. 数据流
+## 7. 数据流
 
 ```
   用户操作
@@ -76,7 +156,7 @@ kinematics-lab/
   │        ↓
   │   applyParams(next)                    ← App.tsx
   │     · sim.params = next                （ref）
-  │     · sim.t = 0，setPlaying(false)     （回到起点，见 §8）
+  │     · sim.t = 0，setPlaying(false)     （回到起点，见 §10）
   │     · seriesRef = sampleSeries(next)   （三图曲线数据重算）
   │     · targetRef  = targetRange(next)   （标尺目标范围重算）
   │     · setParams(next)                  （React state，仅驱动低频 UI）
@@ -103,9 +183,9 @@ kinematics-lab/
    位移箭头、速度箭头        指示线、追踪点           当前位移、累计路程
 ```
 
-## 5. 动画机制（requestAnimationFrame）
+## 8. 动画机制（requestAnimationFrame）
 
-### 5.1 唯一循环
+### 8.1 唯一循环
 
 `App.tsx` 中只有一个 `useEffect`，依赖数组为空，组件挂载时启动一次、卸载时 `cancelAnimationFrame`：
 
@@ -122,9 +202,9 @@ useEffect(() => {
 }, [])
 ```
 
-**为什么不会出现多个动画循环**：播放/暂停按钮只修改 `sim.playing`（ref），不创建新的 rAF。即使快速连点 15 次，循环始终只有一个（实测仿真推进速率恒为 1.00×）。
+播放/暂停按钮只修改 `sim.playing`（ref），不创建新的 rAF。快速连点 15 次仍只有一个循环（实测推进速率恒为 1.00×）。
 
-### 5.2 仿真时间与动画时间分离
+### 8.2 仿真时间与动画时间分离
 
 `simulation.ts` 的 `advance()`：
 
@@ -146,7 +226,7 @@ sim.lastTs = now
 | 倍速 | `dt × speed`（0.5× / 1× / 2×），仍走同一时钟 |
 | 到达终点 | `advance` 返回 `true`，UI 状态切到「已到达终点」，按钮变为「重新播放」 |
 
-### 5.3 高频状态用 useRef，不触发 React 重渲染
+### 8.3 高频状态用 useRef，不触发 React 重渲染
 
 | 数据 | 存储 | 原因 |
 |---|---|---|
@@ -157,17 +237,11 @@ sim.lastTs = now
 | 时间滑块位置 | `useRef` + 直接写 `input.value` | 同上 |
 | `params` / `playing` / `finished` / `speed` / `presetId` / `notice` / `jumpText` / `jumpError` | `useState` | 低频，仅驱动按钮文案、徽标、提示等 UI |
 
-### 5.4 Canvas 与 DPR
+### 8.4 Canvas 与 DPR
 
-`prepareCanvas()` 每帧执行：
+`prepareCanvas()` 每帧执行：读取 `clientWidth/clientHeight`（CSS 像素）与 `devicePixelRatio`；若 `canvas.width/height ≠ round(css × dpr)` 则重设像素尺寸；`ctx.setTransform(dpr, 0, 0, dpr, 0, 0)`。所有绘制代码使用 CSS 像素坐标，窗口缩放或横竖屏切换后画布自动适配。
 
-1. 读取 `clientWidth/clientHeight`（CSS 像素）与 `devicePixelRatio`；
-2. 若 `canvas.width/height ≠ round(css × dpr)` 则重设像素尺寸；
-3. `ctx.setTransform(dpr, 0, 0, dpr, 0, 0)`。
-
-因此**所有绘制代码使用 CSS 像素坐标**，窗口缩放或横竖屏切换后画布自动重新适配，不会拉伸变形。
-
-## 6. 物理计算模块（`src/physics.ts`）
+## 9. 物理计算模块（`physics.ts`）
 
 详见 `docs/PHYSICS_MODELS.md`。对外接口：
 
@@ -185,13 +259,9 @@ sim.lastTs = now
 
 常量：`LIMITS`（v₀ ∈ [−20, 30] m/s，a ∈ [−10, 10] m/s²，T ∈ [1, 20] s）、`DEFAULT_PARAMS = { v0: 2, a: 1, duration: 5 }`。
 
-## 7. 坐标映射与标尺（`src/view.ts`）
+## 10. 坐标映射与标尺（`view.ts`）
 
-统一映射公式：
-
-```
-screenX = originX + physicalX × scale
-```
+统一映射公式：`screenX = originX + physicalX × scale`。
 
 `createMapping(viewWidth, range)` 迭代两次求解（小车宽度依赖 scale，scale 又依赖可用宽度）：
 
@@ -202,40 +272,25 @@ screenX = originX + physicalX × scale
 | `originX`（零点屏幕位置） | `VIEW_MARGIN_PX + carW/2 + (0 − range.min) × scale` |
 | `toScreen(x)` | `clamp(originX + x × scale, minX, maxX)`，保证小车不出画布 |
 
-标尺范围的三层机制：
+标尺范围三层机制：
 
 | 阶段 | 函数 | 触发时机 | 作用 |
 |---|---|---|---|
 | 目标范围 | `targetRange(params)` | 参数应用时计算一次 | 覆盖 [0, s(T)] 与折返点，跨度下限 `MIN_SPAN_M=5`，两侧留 8% 余量 |
 | 平滑逼近 | `approachRange(cur, target, k=0.2)` | 每帧 | 参数变化时标尺平滑过渡，不瞬间跳变；到达目标后完全静止 |
-| 越界扩展 | `expandToContain(cur, pos, halfWidthM, k=0.25)` | 每帧 | 小车即将越界时平滑扩展，保证不出画面（当前参数下目标范围已覆盖全程，属于保险） |
+| 越界扩展 | `expandToContain(cur, pos, halfWidthM, k=0.25)` | 每帧 | 小车即将越界时平滑扩展（当前参数下属于保险路径） |
 
-刻度间隔：`chooseTickStep(span, usablePx, targetPx=90)` → `niceStep()` 取 1/2/5×10ⁿ，约每 90 px 一个刻度。
+刻度间隔：`chooseTickStep(span, usablePx, targetPx=90)` → `niceStep()` 取 1/2/5×10ⁿ。小车物理长度 `CAR_LENGTH_M = 2.4 m`，位移箭头长度 = 真实位移 × scale；速度箭头长度 = |v| × scale × 0.5 s（上限 150 px）。
 
-小车与标尺同比例：小车物理长度 `CAR_LENGTH_M = 2.4 m`，屏幕宽度 = 2.4 × scale 并夹取 [56, 160] px。位移箭头长度 = 真实位移 × scale；速度箭头长度 = |v| × scale × 0.5 s（上限 150 px）。
+## 11. 参数应用策略（重要，勿随意更改）
 
-## 8. 参数应用策略（重要，勿随意更改）
+`applyParams(next, source)`：更新 `sim.params` → **`sim.t = 0` 并暂停** → 重算采样序列与标尺目标范围 → 更新 React state 并提示「参数已更新，实验回到起点（t = 0），点击播放开始」。参数改变后若保持当前仿真时间，小车会瞬间跳位，破坏连续性。
 
-`applyParams(next, source)` 的行为：
+`ParamControl` 采用暂存值（draft）与已应用值（applied）分离：输入过程不改 `onApply`；失焦、Enter 或点击「应用」时校验并提交；`pending` 不报错不提交，`invalid` 给出提示并恢复为已应用值；外部（预设 / 重置）改变 `applied` 时经 `appliedRef` 比对同步输入框。
 
-1. 更新 `sim.params`；
-2. **`sim.t = 0` 并暂停**；
-3. 重算采样序列与标尺目标范围；
-4. 更新 React state 并给出提示（「参数已更新，实验回到起点（t = 0），点击播放开始」）。
+## 12. 模块内部组件职责
 
-设计原因：参数改变后若保持当前仿真时间，小车位置会瞬间跳到新参数对应的位移，破坏连续性。因此统一回到起点，由学生重新点击播放。
-
-`ParamControl` 采用**暂存值（draft）与已应用值（applied）分离**：
-
-- 输入过程中只改 `draft`，不触发 `onApply`，**不会重启动画**；
-- 失焦、按 Enter 或点击「应用」时才校验并提交；
-- 校验状态：`pending`（空值、`-`、`3.` 等未完成写法）不报错、不提交；`invalid`（非数字、超范围）给出提示并在失焦后恢复为已应用值；
-- 滑块直接应用（`handleSlider`），并同步 `draft`；
-- 外部（预设 / 重置）改变 `applied` 时，通过 `appliedRef` 比对后同步输入框显示。
-
-## 9. 组件职责
-
-| 组件 / 模块 | 职责 | 不负责 |
+| 组件 / 文件 | 职责 | 不负责 |
 |---|---|---|
 | `App.tsx` | 页面骨架、唯一 rAF 循环、参数应用、控制按钮、时间滑块与跳转、读数 DOM 引用 | 不含物理公式、不含坐标换算 |
 | `physics.ts` | 全部物理公式、采样、刻度工具 | 不涉及屏幕坐标、不涉及 UI |
@@ -246,30 +301,18 @@ screenX = originX + physicalX × scale
 | `components/ParamControl.tsx` | 单个参数的滑块 + 输入框 + 校验 | 不直接改仿真状态，只回调 `onApply` |
 | `components/PresetBar.tsx` | 预设列表（`PRESETS` 常量 + 按钮） | 同上 |
 
-## 10. 三图联动实现
+## 13. 三图联动实现
 
 `drawMotionChart(ctx, width, height, series, state, kind)` 是三张图共用的唯一绘制函数：
 
 | 元素 | 实现 |
 |---|---|
 | 曲线 | 遍历 `series.t[i]` 与 `pickSeries(series, kind)[i]`，三者来自同一次 `sampleSeries()` |
-| 纵轴范围 | `min(0, ...values)` ~ `max(0, ...values)`，**始终包含零轴**，因此负速度、负位移正确显示 |
+| 纵轴范围 | `min(0, ...values)` ~ `max(0, ...values)`，**始终包含零轴**，负速度、负位移正确显示 |
 | 零轴 | `val === 0` 的网格线加粗加深 |
 | 当前时刻指示线 | `toX(state.t)` 虚线，三图使用同一个 `state.t` |
 | 追踪点 | `(toX(state.t), toY(当前值))`，当前值取自同一个 `state` |
 | 数值标签 | 追踪点旁的深色标签，显示当前值与单位 |
-| v-t 有向面积 | 填充 0 ~ `state.t` 之间曲线与零轴围成的区域（颜色随位移正负变化） |
+| v-t 有向面积 | 填充 0 ~ `state.t` 之间曲线与零轴围成的区域 |
 
 暂停 / 继续 / 重置时三图同步，因为三者只依赖 `state.t` 与 `series`，而这两者由统一时钟驱动。
-
-## 11. 扩展新实验模块的建议结构
-
-新增实验（如打点计时器、自由落体）时建议：
-
-1. 在 `src/physics/<模块名>.ts` 中实现该实验的物理模型，并**在 `docs/PHYSICS_MODELS.md` 登记公式、单位与正负约定**；
-2. 复用 `simulation.ts` 的时钟（若时间推进规则相同），或新增独立时钟但保持「单一 rAF 循环」原则；
-3. 在 `src/draw/` 下新增绘制模块，绘制函数只接收物理状态，不写公式；
-4. 若界面结构允许，优先复用 `ParamControl`；
-5. 页面层面按模块拆分路由或标签页，避免单文件膨胀。
-
-详见 `docs/MODULE_GUIDE.md` 与 `docs/DEVELOPMENT_GUIDE.md`。
