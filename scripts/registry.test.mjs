@@ -255,3 +255,68 @@ describe('校验失败阻断', () => {
     assert.doesNotThrow(() => registry.assertRegistryValid(baseRegistry()))
   })
 })
+
+/**
+ * 新增学科接入示例（保留为可重复执行的接入范例，不进入正式注册表）。
+ *
+ * 演示：登记一个新学科、一个分类、一个模块后，注册中心如何校验关联关系并推导访问路径。
+ * 正式平台的端到端接入（含页面自动展示、懒加载与深链接）已在阶段 4 通过浏览器验证。
+ */
+describe('新增学科接入示例', () => {
+  const withChemistry = () => {
+    const data = baseRegistry()
+    data.disciplines.push({
+      id: 'chemistry',
+      title: '化学',
+      englishTitle: 'Chemistry',
+      description: '示例学科',
+      status: 'available',
+      order: 2,
+    })
+    data.categories.push({
+      id: 'molecular-structure',
+      disciplineId: 'chemistry',
+      title: '分子结构',
+      description: '示例分类',
+      status: 'available',
+      order: 1,
+    })
+    data.modules.push({
+      id: 'water-molecule',
+      categoryId: 'molecular-structure',
+      title: '水分子结构',
+      description: '示例模块',
+      type: 'simulation',
+      status: 'available',
+      version: '1.0.0',
+      loader: async () => ({ default: () => null }),
+    })
+    return data
+  }
+
+  it('按三层登记后校验通过', () => {
+    assert.deepEqual(errorsOf(withChemistry()), [])
+  })
+
+  it('模块访问路径按归属自动推导', () => {
+    assert.equal(
+      registry.expectedModulePath('molecular-structure', 'water-molecule'),
+      '/molecular-structure/water-molecule',
+    )
+  })
+
+  it('新学科接入不影响既有学科数据', () => {
+    const data = withChemistry()
+    const physics = data.disciplines.find((d) => d.id === 'physics')
+    const kinematics = data.categories.find((c) => c.id === 'kinematics')
+    assert.equal(physics?.status, 'available')
+    assert.equal(kinematics?.disciplineId, 'physics')
+    assert.equal(data.modules.filter((m) => m.categoryId === 'kinematics').length, 1)
+  })
+
+  it('新学科引用悬空时同样被拦截', () => {
+    const data = withChemistry()
+    data.modules[data.modules.length - 1].categoryId = 'not-registered'
+    assert.match(errorsOf(data).join('\n'), /categoryId 悬空/)
+  })
+})
