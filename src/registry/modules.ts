@@ -31,4 +31,15 @@ export const MODULES: ModuleMeta[] = [
     version: '1.0.0',
     loader: () => import('../modules/kinematics/piecewise-acceleration/App'),
   },
+  {
+    id: 'ticker-timer',
+    categoryId: 'inquiry',
+    title: '打点计时器实验',
+    description:
+      '认识打点计时器及实验装置，按顺序完成虚拟实验操作，观察与测量纸带，整理读数并分析速度与时间的关系，并通过知识地图浏览相关知识与关系。',
+    type: 'simulation',
+    status: 'testing',
+    version: '1.0.0',
+    loader: () => import('../modules/inquiry/ticker-timer/TickerLabWorkspace'),
+  },
 ]

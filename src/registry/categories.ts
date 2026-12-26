@@ -60,7 +60,7 @@ export const CATEGORIES: CategoryMeta[] = [
     disciplineId: 'physics',
     title: '实验探究',
     description: '实验器材、数据处理、误差分析与探究方法。',
-    status: 'planned',
+    status: 'testing',
     order: 7,
   },
 ]

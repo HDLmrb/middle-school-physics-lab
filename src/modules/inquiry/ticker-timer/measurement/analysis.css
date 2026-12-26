@@ -1,0 +1,341 @@
+/*
+ * 阶段 E3 —— 实验数据分析与图像展示样式
+ * 全部类名以 te-e3- 前缀隔离；不修改 E1/E2 的 measurement.css。
+ */
+
+.te-e3-app {
+  max-width: 1280px;
+}
+
+.te-e3-app .te-e2-app {
+  max-width: none;
+  padding-top: 0;
+  padding-bottom: 12px;
+}
+
+.te-e3-results {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.te-e3-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.te-e3-mobile-tabs {
+  display: none;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.te-e3-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.te-e3-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+}
+
+.te-e3-status p {
+  width: 100%;
+  margin: 2px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.te-e3-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.te-e3-table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 860px;
+  font-size: 15px;
+}
+
+.te-e3-table th,
+.te-e3-table td {
+  border: 1px solid var(--border);
+  padding: 8px 10px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.te-e3-table th:first-child,
+.te-e3-table td:first-child,
+.te-e3-table th:last-child,
+.te-e3-table td:last-child {
+  text-align: left;
+}
+
+.te-e3-group {
+  text-align: center !important;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--secondary);
+}
+
+.te-e3-group-time { border-bottom: 2px solid var(--blue) !important; }
+.te-e3-group-student { border-bottom: 2px solid var(--green) !important; }
+.te-e3-group-calc { border-bottom: 2px solid var(--amber) !important; }
+
+.te-e3-row {
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.te-e3-row:hover,
+.te-e3-row-selected {
+  background: var(--secondary);
+}
+
+.te-e3-row-selected td:first-child {
+  font-weight: 700;
+}
+
+.te-e3-row-sparse {
+  background: color-mix(in srgb, var(--amber) 8%, transparent);
+}
+
+.te-e3-note {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.te-e3-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
+  font-size: 15px;
+}
+
+.te-e3-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* v-t 图 */
+.te-e3-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 8px 0;
+  font-size: 14px;
+}
+
+.te-e3-lg-theory { color: var(--blue); }
+.te-e3-lg-student { color: var(--foreground); }
+.te-e3-lg-fit { color: var(--green); }
+
+.te-e3-chart-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.te-e3-chart-svg {
+  display: block;
+  width: 100%;
+  min-width: 620px;
+  height: auto;
+}
+
+.te-e3-grid { stroke: var(--border); stroke-width: 1; }
+.te-e3-axis { stroke: var(--foreground); stroke-width: 1.5; }
+.te-e3-axis-text { fill: var(--muted); font-size: 11px; }
+.te-e3-axis-title { fill: var(--foreground); font-size: 13px; font-weight: 600; }
+
+.te-e3-theory-line {
+  stroke: var(--blue);
+  stroke-width: 2.5;
+  stroke-dasharray: 7 5;
+  opacity: 0.85;
+}
+
+.te-e3-fit-line {
+  stroke: var(--green);
+  stroke-width: 2.5;
+}
+
+.te-e3-point { cursor: pointer; }
+.te-e3-point-student { fill: var(--green); stroke: var(--card); stroke-width: 1.5; }
+.te-e3-point-excluded { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 3 2; }
+.te-e3-point-halo { fill: none; stroke: var(--amber); stroke-width: 2; }
+.te-e3-outside-marker { fill: var(--amber); font-size: 12px; font-weight: 700; }
+
+.te-e3-focus-bar {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.te-e3-focus-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.te-e3-focus-inputs label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.te-e3-focus-inputs input {
+  width: 120px;
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--foreground);
+}
+
+.te-e3-error,
+.te-e3-warning {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--amber);
+  background: var(--secondary);
+  font-size: 15px;
+}
+
+/* 拟合摘要 */
+.te-e3-fit-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.te-e3-metric {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.te-e3-metric span { font-size: 13px; color: var(--muted); }
+.te-e3-metric strong { font-size: 19px; }
+.te-e3-metric small { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+.te-e3-fit-subhead {
+  margin-top: 14px;
+  justify-content: space-between;
+}
+
+.te-e3-fit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.te-e3-fit-row {
+  display: grid;
+  grid-template-columns: 200px 1fr 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.te-e3-fit-row-excluded { opacity: 0.72; }
+
+/* 理论对照与知识卡片 */
+.te-e3-details summary {
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.te-e3-details h3 {
+  font-size: 17px;
+  margin: 16px 0 8px;
+}
+
+.te-e3-compare-table { min-width: 560px; }
+
+.te-e3-knowledge {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--secondary);
+}
+
+.te-e3-knowledge strong { display: block; margin-bottom: 6px; font-size: 16px; }
+.te-e3-knowledge p { margin: 0; font-size: 15px; line-height: 1.7; }
+.te-e3-knowledge code { padding: 0 4px; font-size: 14px; }
+
+@media (max-width: 1024px) {
+  .te-e3-fit-row { grid-template-columns: 180px 1fr; }
+  .te-e3-fit-row span:last-child { grid-column: 1 / -1; }
+}
+
+@media (max-width: 720px) {
+  .te-e3-mobile-tabs {
+    display: flex;
+  }
+
+  .te-e3-tab {
+    flex: 1 1 auto;
+    min-height: 46px;
+    font-size: 15px;
+  }
+
+  .te-e3-tab-active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+  }
+
+  .te-e3-section {
+    display: none;
+  }
+
+  .te-e3-section-active {
+    display: flex;
+  }
+
+  .te-e3-focus-inputs label {
+    flex: 1 1 130px;
+  }
+
+  .te-e3-focus-inputs input { width: 100%; }
+
+  .te-e3-fit-row {
+    grid-template-columns: 1fr;
+  }
+
+  .te-e3-table { font-size: 14px; }
+}

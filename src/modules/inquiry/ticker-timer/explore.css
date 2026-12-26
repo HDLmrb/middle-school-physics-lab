@@ -1,0 +1,418 @@
+/*
+ * 阶段 F2b —— 阶段五、六教学专用样式
+ * 全部类名以 tle5- / tle6- 前缀隔离；不改 tt- / te- / te-e2- / te-e3- / tlw- 既有规则。
+ * 三端适配：不依赖 hover，长公式与表格不得撑破视口。
+ */
+
+.tle5-root,
+.tle6-root,
+.tle5-root *,
+.tle6-root * {
+  box-sizing: border-box;
+}
+
+.tle5-root,
+.tle6-root {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  color: var(--foreground, #0f172a);
+}
+
+.tle5-head {
+  padding: 14px 16px;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 10px;
+  background: var(--card, #ffffff);
+}
+
+.tle5-eyebrow {
+  margin: 0 0 4px;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  color: var(--muted-foreground, #64748b);
+}
+
+.tle5-head h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  line-height: 1.35;
+}
+
+.tle5-lead {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.tle5-hint {
+  color: var(--muted-foreground, #64748b);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.tle5-nodata {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--amber, #d97706);
+  border-radius: 10px;
+  background: var(--amber-soft, #fffbeb);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.tle5-nodata p {
+  margin: 6px 0;
+}
+
+.tle5-btn {
+  font: inherit;
+  font-size: 13px;
+  min-height: 38px;
+  margin-top: 8px;
+  padding: 7px 12px;
+  border: 1px solid var(--border, #cbd5e1);
+  border-radius: 8px;
+  background: var(--card, #ffffff);
+  color: var(--foreground, #0f172a);
+  cursor: pointer;
+}
+
+.tle5-btn-primary {
+  border-color: var(--blue, #2563eb);
+  background: var(--blue-soft, #eff6ff);
+  color: var(--blue, #1d4ed8);
+  font-weight: 700;
+}
+
+.tle5-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.tle5-layer {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border, #cbd5e1);
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.tle5-layer-theory { border-left: 3px solid var(--blue, #2563eb); }
+.tle5-layer-student { border-left: 3px solid var(--amber, #d97706); }
+.tle5-layer-fit { border-left: 3px solid var(--green, #16a34a); }
+
+.tle5-topics {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.tle5-topic {
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 10px;
+  background: var(--card, #ffffff);
+  min-width: 0;
+}
+
+.tle5-topic-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 14px;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.tle5-topic-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--blue-soft, #eff6ff);
+  color: var(--blue, #1d4ed8);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tle5-topic-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.tle5-topic-body {
+  padding: 0 14px 14px;
+  border-top: 1px solid var(--border, #e2e8f0);
+}
+
+.tle5-topic-intro {
+  margin: 12px 0 8px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.tle5-paragraphs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tle5-paragraphs li {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--secondary, #f1f5f9);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.tle5-paragraphs code,
+.tle5-lead code,
+.tle5-condition code {
+  font: inherit;
+  font-size: inherit;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.tle5-conditions {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tle5-conditions h3,
+.tle5-card-only h3,
+.tle5-conditions-compare h3,
+.tle5-evidence h3,
+.tle6-block h3,
+.tle6-evidence h3,
+.tle6-questions h3 {
+  margin: 12px 0 6px;
+  font-size: 14px;
+}
+
+.tle5-condition {
+  padding: 8px 10px;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.tle5-condition p {
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}
+
+.tle5-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.tle5-chip,
+.tle6-chip {
+  padding: 3px 8px;
+  border: 1px solid var(--border, #cbd5e1);
+  border-radius: 999px;
+  font-size: 11px;
+  color: var(--muted-foreground, #64748b);
+  overflow-wrap: anywhere;
+}
+
+.tle5-card-only,
+.tle5-conditions-compare,
+.tle5-evidence,
+.tle6-evidence,
+.tle6-block,
+.tle6-boundary,
+.tle6-questions {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 10px;
+  background: var(--card, #ffffff);
+  font-size: 13px;
+  line-height: 1.7;
+  min-width: 0;
+}
+
+.tle5-card-only p,
+.tle5-conditions-compare p,
+.tle5-evidence p,
+.tle6-evidence p,
+.tle6-block p,
+.tle6-boundary p,
+.tle6-questions p {
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+
+.tle5-condition-grid,
+.tle6-causality-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.tle5-condition-card,
+.tle6-group {
+  padding: 10px;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 8px;
+  background: var(--secondary, #f1f5f9);
+  min-width: 0;
+}
+
+.tle5-condition-card h4,
+.tle6-group h4 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.tle5-condition-card p,
+.tle6-group p,
+.tle6-group li {
+  overflow-wrap: anywhere;
+}
+
+.tle6-group ul,
+.tle6-block ul {
+  margin: 6px 0;
+  padding-left: 18px;
+}
+
+.tle6-group li,
+.tle6-block li {
+  margin: 4px 0;
+}
+
+.tle6-forbidden {
+  border-left: 3px solid var(--red, #dc2626);
+  padding-left: 8px;
+}
+
+.tle6-table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.tle6-table {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.tle6-table th,
+.tle6-table td {
+  border: 1px solid var(--border, #e2e8f0);
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.tle6-table th {
+  background: var(--secondary, #f1f5f9);
+}
+
+.tle6-table ul {
+  margin: 0;
+  padding-left: 16px;
+}
+
+.tle6-questions-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tle6-questions-bar h3 {
+  margin: 0;
+}
+
+.tle6-questions ol {
+  margin: 10px 0 0;
+  padding-left: 20px;
+}
+
+.tle6-questions li {
+  margin: 6px 0;
+}
+
+.tle6-questions summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 40px;
+  padding: 6px 0;
+}
+
+.tle6-q-num {
+  display: inline-block;
+  margin-right: 6px;
+  color: var(--blue, #1d4ed8);
+}
+
+.tle6-q-body {
+  padding: 6px 10px 10px;
+  border-left: 2px solid var(--border, #cbd5e1);
+  background: var(--secondary, #f1f5f9);
+  border-radius: 0 8px 8px 0;
+}
+
+.tle6-end-nav {
+  margin-top: 12px;
+}
+
+/* 平板：缩减内边距，双列条件卡 */
+@media (max-width: 1024px) {
+  .tle5-head,
+  .tle5-topic-body,
+  .tle5-card-only,
+  .tle5-conditions-compare,
+  .tle5-evidence,
+  .tle6-evidence,
+  .tle6-block,
+  .tle6-boundary,
+  .tle6-questions {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .tle5-head h2 { font-size: 18px; }
+  .tle5-topic-title { font-size: 15px; }
+}
+
+/* 手机：单列自然纵向排列，保证按钮与交互目标触屏尺寸 */
+@media (max-width: 720px) {
+  .tle5-head h2 { font-size: 16px; }
+  .tle5-topic-summary { padding: 10px; }
+  .tle5-topic-body { padding: 0 10px 10px; }
+  .tle5-layer { flex: 1 1 100%; }
+  .tle5-btn { min-height: 42px; width: 100%; }
+  .tle5-conditions-compare,
+  .tle6-block,
+  .tle6-questions,
+  .tle5-card-only,
+  .tle5-evidence,
+  .tle6-evidence { padding: 10px; }
+}

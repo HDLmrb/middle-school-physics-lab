@@ -1,0 +1,667 @@
+/*
+ * 阶段 F2c —— 知识地图专用样式
+ * 全部类名以 tlm- 前缀隔离；不改动 tlw- / tt- / te- / tle5- / tle6- 既有样式。
+ * 断点沿用 F1 workspace.css：桌面 ≥1025px，平板 721–1024px，手机 ≤720px。
+ */
+
+.tlm-root,
+.tlm-root * {
+  box-sizing: border-box;
+}
+
+.tlm-root {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 16px 20px 32px;
+  background: var(--background, #f8fafc);
+  color: var(--foreground, #0f172a);
+  font-size: 15px;
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+
+.tlm-root h2,
+.tlm-root h3,
+.tlm-root h4 {
+  margin: 0 0 8px;
+}
+
+.tlm-eyebrow {
+  margin: 0 0 4px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--muted-foreground, #64748b);
+}
+
+.tlm-hint,
+.tlm-muted {
+  color: var(--muted-foreground, #64748b);
+  font-size: 13px;
+}
+
+.tlm-root p {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+
+.tlm-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border, #e2e8f0);
+}
+
+.tlm-head h2 {
+  font-size: 20px;
+}
+
+.tlm-btn,
+.tlm-node-link,
+.tlm-tree-group-head,
+.tlm-tree-node,
+.tlm-topic-tab,
+.tlm-edge-chip {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--border, #cbd5e1);
+  border-radius: 8px;
+  background: var(--card, #ffffff);
+  color: var(--foreground, #0f172a);
+  padding: 8px 12px;
+}
+
+.tlm-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.tlm-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 10px;
+  background: var(--card, #ffffff);
+}
+
+.tlm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 170px;
+  flex: 1 1 190px;
+  font-size: 13px;
+}
+
+.tlm-field input,
+.tlm-field select {
+  font: inherit;
+  font-size: 14px;
+  padding: 8px 10px;
+  border: 1px solid var(--border, #cbd5e1);
+  border-radius: 8px;
+  background: var(--card, #ffffff);
+  color: var(--foreground, #0f172a);
+  min-width: 0;
+}
+
+.tlm-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tlm-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 10px 0;
+  font-size: 13px;
+  color: var(--muted-foreground, #64748b);
+}
+
+.tlm-notice {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border, #cbd5e1);
+  background: var(--card, #ffffff);
+  font-size: 13px;
+}
+
+/* 状态徽标：文字标识，不以颜色作为唯一信息 */
+.tlm-status {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border, #cbd5e1);
+  font-size: 11px;
+  white-space: nowrap;
+  color: var(--muted-foreground, #64748b);
+}
+
+.tlm-status-implemented {
+  border-color: var(--green, #16a34a);
+  color: var(--green, #15803d);
+}
+
+.tlm-status-partial {
+  border-color: var(--amber, #d97706);
+  color: var(--amber, #b45309);
+}
+
+.tlm-status-card,
+.tlm-status-not-planned {
+  border-style: dashed;
+}
+
+.tlm-and-badge {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--purple, #7c3aed);
+  color: var(--purple, #6d28d9);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tlm-pending-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 6px;
+  border: 1px dashed var(--amber, #d97706);
+  font-size: 11px;
+}
+
+.tlm-rel-type {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid var(--border, #cbd5e1);
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tlm-rel-dir {
+  font-size: 12px;
+  color: var(--muted-foreground, #64748b);
+}
+
+/* 五类关系图例：线型 + 方向符号 + 文字 */
+.tlm-legend {
+  padding: 12px;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 10px;
+  background: var(--card, #ffffff);
+  margin-bottom: 12px;
+}
+
+.tlm-legend ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+}
+
+.tlm-legend li {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 8px;
+  align-items: center;
+  font-size: 12px;
+}
+
+.tlm-legend li small {
+  grid-column: 2;
+  color: var(--muted-foreground, #64748b);
+}
+
+.tlm-legend-line {
+  grid-row: 1 / 3;
+  width: 32px;
+  height: 0;
+  border-top: 2px solid var(--foreground, #334155);
+}
+
+.tlm-line-prerequisite { border-top-style: solid; }
+.tlm-line-derives { border-top: 3px double var(--foreground, #334155); }
+.tlm-line-applies { border-top-style: dotted; }
+.tlm-line-contrasts { border-top-style: dashed; }
+.tlm-line-procedure { border-top: 4px solid var(--foreground, #334155); }
+
+/* 桌面：左主题总览与局部图 + 右详情 */
+.tlm-desktop-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+  gap: 14px;
+  align-items: start;
+}
+
+.tlm-desktop-main,
+.tlm-desktop-detail {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tlm-topic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+}
+
+.tlm-node-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  min-width: 0;
+  min-height: 74px;
+}
+
+.tlm-node-card-active {
+  border-color: var(--blue, #2563eb);
+  box-shadow: inset 0 0 0 1px var(--blue, #2563eb);
+}
+
+.tlm-node-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.tlm-node-card-name {
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.tlm-node-card-sub {
+  font-size: 11px;
+  color: var(--muted-foreground, #64748b);
+}
+
+.tlm-local-graph {
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 10px;
+  background: var(--card, #ffffff);
+}
+
+.tlm-local-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: baseline;
+}
+
+.tlm-graph-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  color: var(--foreground, #334155);
+}
+
+.tlm-svg-col-title {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--muted-foreground, #64748b);
+}
+
+.tlm-svg-node rect {
+  fill: var(--card, #ffffff);
+  stroke: var(--border, #94a3b8);
+  stroke-width: 1.5;
+}
+
+.tlm-svg-node-focus rect {
+  fill: var(--blue-soft, #eff6ff);
+  stroke: var(--blue, #2563eb);
+  stroke-width: 2.5;
+}
+
+.tlm-svg-node-id {
+  font-size: 11px;
+  fill: var(--muted-foreground, #64748b);
+}
+
+.tlm-svg-node-name {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--foreground, #0f172a);
+}
+
+.tlm-svg-empty {
+  font-size: 12px;
+  fill: var(--muted-foreground, #64748b);
+}
+
+.tlm-svg-line {
+  fill: none;
+  stroke: var(--foreground, #475569);
+  stroke-width: 1.6;
+}
+
+.tlm-svg-prerequisite { stroke-dasharray: none; }
+.tlm-svg-derives { stroke-width: 3; stroke-dasharray: 6 2 1 2; }
+.tlm-svg-applies { stroke-dasharray: 2 3; }
+.tlm-svg-contrasts { stroke-dasharray: 7 5; }
+.tlm-svg-procedure { stroke-width: 3.5; }
+
+.tlm-svg-and {
+  fill: var(--purple-soft, #f5f3ff);
+  stroke: var(--purple, #7c3aed);
+  stroke-width: 2;
+}
+
+.tlm-svg-and-text {
+  font-size: 10px;
+  font-weight: 700;
+  fill: var(--purple, #6d28d9);
+}
+
+.tlm-local-edge-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.tlm-edge-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  font-size: 12px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.tlm-edge-chip small {
+  color: var(--muted-foreground, #64748b);
+}
+
+.tlm-edge-contrasts { border-style: dashed; }
+.tlm-edge-procedure { border-left-width: 4px; }
+
+.tlm-all-edges {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 10px;
+  background: var(--card, #ffffff);
+}
+
+.tlm-all-edges ul,
+.tlm-rel-list,
+.tlm-prereq-list,
+.tlm-follow-list,
+.tlm-simple-graph ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tlm-all-edges > ul > li,
+.tlm-rel-row,
+.tlm-simple-rel {
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--border, #e2e8f0);
+  overflow-wrap: anywhere;
+}
+
+.tlm-rel-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.tlm-rel-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.tlm-node-link {
+  font-size: 12px;
+  padding: 3px 8px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.tlm-node-link-id {
+  font-weight: 700;
+  margin-right: 4px;
+}
+
+/* 详情面板 */
+.tlm-detail {
+  padding: 14px;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 10px;
+  background: var(--card, #ffffff);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tlm-detail-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.tlm-detail h3 {
+  font-size: 17px;
+}
+
+.tlm-detail h4 {
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.tlm-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+  margin: 10px 0;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--background, #f8fafc);
+}
+
+.tlm-meta dt {
+  font-size: 11px;
+  color: var(--muted-foreground, #64748b);
+}
+
+.tlm-meta dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tlm-block {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border, #e2e8f0);
+}
+
+.tlm-note,
+.tlm-boundary-note,
+.tlm-lock-hint {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px dashed var(--border, #cbd5e1);
+  font-size: 13px;
+}
+
+.tlm-jump-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tlm-jump-item .tlm-btn {
+  width: 100%;
+  text-align: left;
+}
+
+.tlm-empty {
+  padding: 12px;
+  border: 1px dashed var(--border, #cbd5e1);
+  border-radius: 8px;
+}
+
+/* 平板 721–1024px：顶部标签 + 分组树 + 底部详情抽屉 */
+@media (max-width: 1024px) {
+  .tlm-root {
+    padding: 12px;
+    font-size: 16px;
+  }
+
+  .tlm-topic-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .tlm-topic-tab,
+  .tlm-tree-group-head,
+  .tlm-tree-node,
+  .tlm-btn {
+    min-height: 44px;
+    font-size: 15px;
+  }
+
+  .tlm-topic-tab-active {
+    border-color: var(--blue, #2563eb);
+    background: var(--blue-soft, #eff6ff);
+    color: var(--blue, #1d4ed8);
+    font-weight: 700;
+  }
+
+  .tlm-tree-group {
+    margin-bottom: 8px;
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 10px;
+    background: var(--card, #ffffff);
+    overflow: hidden;
+  }
+
+  .tlm-tree-group-head {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 0;
+    border-radius: 0;
+    text-align: left;
+    font-weight: 700;
+  }
+
+  .tlm-tree-count {
+    margin-left: auto;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--muted-foreground, #64748b);
+  }
+
+  .tlm-tree-nodes {
+    list-style: none;
+    margin: 0;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .tlm-tree-node {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    text-align: left;
+  }
+
+  .tlm-tree-node-active {
+    border-color: var(--blue, #2563eb);
+    background: var(--blue-soft, #eff6ff);
+  }
+
+  .tlm-tree-node-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .tlm-simple-graph {
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 10px;
+    background: var(--card, #ffffff);
+  }
+
+  .tlm-drawer {
+    margin-top: 14px;
+    border: 2px solid var(--blue, #2563eb);
+    border-radius: 12px;
+    background: var(--card, #ffffff);
+  }
+
+  .tlm-meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 手机 ≤720px：纵向排列，无主题标签重复、无大图、禁止横滚 */
+@media (max-width: 720px) {
+  .tlm-root {
+    padding: 10px;
+    font-size: 16px;
+  }
+
+  .tlm-head h2 {
+    font-size: 18px;
+  }
+
+  .tlm-field {
+    flex: 1 1 100%;
+  }
+
+  .tlm-toolbar-actions .tlm-btn {
+    min-height: 44px;
+    flex: 1 1 auto;
+  }
+
+  .tlm-topic-tabs {
+    display: none;
+  }
+
+  .tlm-meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tlm-drawer {
+    position: static;
+  }
+}

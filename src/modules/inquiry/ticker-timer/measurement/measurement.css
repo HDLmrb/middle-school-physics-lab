@@ -1,0 +1,496 @@
+/*
+ * 阶段 E1 —— 虚拟纸带与刻度尺测量交互样式
+ * 全部类名以 te- 前缀隔离，沿用平台 CSS 变量；触控友好，不依赖 hover。
+ */
+
+.te-app,
+.te-app * {
+  box-sizing: border-box;
+}
+
+.te-app {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 18px 18px 48px;
+}
+
+.te-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.te-eyebrow {
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--blue);
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+
+.te-app h1 {
+  font-size: 26px;
+  margin: 0 0 6px;
+  letter-spacing: -0.02em;
+}
+
+.te-sub {
+  color: var(--muted);
+  font-size: 16px;
+  margin: 0;
+}
+
+.te-boundary {
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 16px;
+  line-height: 1.55;
+  margin: 10px 0 14px;
+}
+
+.te-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.te-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 6px 0 10px;
+  font-size: 16px;
+}
+
+.te-hint {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 6px 0;
+}
+
+.te-chip {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 12px;
+  font-size: 16px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.te-chip-btn,
+.te-btn {
+  cursor: pointer;
+}
+
+.te-chip-active,
+.te-btn-active {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+
+.te-chip-fixed {
+  background: #f1f5f9;
+  color: var(--muted);
+}
+
+.te-chip-list {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.te-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 12px;
+  font-size: 16px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.te-btn-primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+  font-weight: 600;
+}
+
+.te-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.te-control-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.te-control-group {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.te-overview-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.te-mag-block {
+  margin: 14px 0;
+}
+
+.te-mag-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 16px;
+}
+
+.te-mag-scale {
+  font-size: 14px;
+  color: #0f766e;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: 7px;
+  padding: 4px 8px;
+}
+
+.te-mag-viewport {
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #f8fafc;
+  touch-action: none;
+}
+
+.te-mag-canvas {
+  height: 100%;
+  will-change: transform;
+}
+
+.te-mag-svg {
+  display: block;
+}
+
+.te-pan-hit {
+  fill: #f8fafc;
+  cursor: grab;
+  touch-action: none;
+}
+
+.te-ruler-drag-overlay,
+.te-overview-ruler-drag {
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.te-tape-strip {
+  fill: #fffbeb;
+  stroke: #d97706;
+  stroke-width: 1.2;
+  pointer-events: none;
+}
+
+.te-ruler-body {
+  fill: #f1f5f9;
+  stroke: #94a3b8;
+  stroke-width: 1;
+}
+
+.te-dot-raw {
+  fill: #334155;
+  pointer-events: none;
+}
+
+.te-dot-count {
+  fill: #1e293b;
+  cursor: pointer;
+}
+
+.te-dot-target {
+  fill: #dc2626;
+  stroke: #fff;
+  stroke-width: 2;
+  cursor: pointer;
+}
+
+.te-dot-label {
+  font-size: 12px;
+  font-weight: 700;
+  fill: #1e293b;
+  font-family: system-ui, -apple-system, 'PingFang SC', sans-serif;
+  pointer-events: none;
+}
+
+.te-scale-num {
+  font-size: 11px;
+  fill: #334155;
+  font-family: system-ui, -apple-system, 'PingFang SC', sans-serif;
+}
+
+.te-scale-unit {
+  font-size: 11px;
+  fill: #64748b;
+  font-family: system-ui, -apple-system, 'PingFang SC', sans-serif;
+}
+
+.te-input-block {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  margin-top: 14px;
+}
+
+.te-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.te-input-label {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.te-input {
+  width: 168px;
+  min-height: 46px;
+  padding: 8px 12px;
+  font-size: 16px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--text);
+}
+
+.te-input-unit {
+  font-size: 16px;
+  color: var(--muted);
+}
+
+.te-feedback {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+  font-size: 15px;
+}
+
+.te-feedback-error {
+  background: #fee2e2;
+  border-color: #dc2626;
+  color: #991b1b;
+}
+
+.te-saved {
+  margin-top: 12px;
+  font-size: 15px;
+}
+
+.te-saved-list {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.te-saved-item {
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 15px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f8fafc;
+  color: var(--text);
+  cursor: pointer;
+}
+
+/* iPad：保持宽松触控间距 */
+@media (max-width: 1024px) {
+  .te-app {
+    padding: 14px 14px 40px;
+  }
+}
+
+/* 手机：单列分区，放大观察优先，不压缩比例 */
+@media (max-width: 720px) {
+  .te-app {
+    padding: 12px 12px 34px;
+  }
+  .te-app h1 {
+    font-size: 22px;
+  }
+  .te-card {
+    padding: 12px;
+  }
+  .te-chip-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .te-input {
+    width: 100%;
+    max-width: 220px;
+  }
+  .te-saved-item {
+    width: 100%;
+    text-align: left;
+  }
+}
+
+/* 阶段 E2 —— 学生测量数据管理追加样式（仅 te-e2- 前缀） */
+.te-e2-app .te-header {
+  margin-bottom: 0;
+}
+
+.te-e2-panel {
+  margin-top: 16px;
+}
+
+.te-e2-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.te-e2-status {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 10px 0;
+  background: var(--secondary);
+}
+
+.te-e2-status p {
+  margin: 6px 0 0;
+}
+
+.te-e2-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.te-e2-row {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 11px;
+}
+
+.te-e2-row-active {
+  border-color: var(--blue);
+}
+
+.te-e2-row-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.te-e2-row-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin-top: 6px;
+  font-size: 14px;
+}
+
+.te-e2-badge {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--secondary);
+  color: var(--muted-foreground);
+}
+
+.te-e2-done .te-e2-badge {
+  background: var(--status-success, #18794e);
+  color: #fff;
+}
+
+.te-e2-pending .te-e2-badge {
+  background: var(--amber, #b45309);
+  color: #fff;
+}
+
+.te-e2-error .te-e2-badge {
+  background: var(--status-danger, #b91c1c);
+  color: #fff;
+}
+
+.te-e2-btn {
+  min-height: 44px;
+  padding: 6px 12px;
+}
+
+.te-e2-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 50;
+}
+
+.te-e2-modal-card {
+  width: 100%;
+  max-width: 520px;
+  background: var(--card, #fff);
+  color: var(--foreground, #111);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+}
+
+.te-e2-modal-card h2 {
+  font-size: 18px;
+  margin: 0 0 10px;
+}
+
+.te-e2-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.te-e2-modal-actions .te-btn {
+  min-height: 46px;
+}
