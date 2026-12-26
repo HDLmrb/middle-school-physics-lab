@@ -125,8 +125,16 @@ describe('真实注册数据', () => {
     assert.equal(registry.resolveTopLevel('unknown-id'), null)
   })
 
+  it('分阶段变加速直线运动归属运动学，并经由分类归属物理', () => {
+    const module = registry.getModule('kinematics', 'piecewise-acceleration')
+    assert.ok(module)
+    assert.equal(module.status, 'available')
+    assert.equal(registry.getModulePath(module), '/kinematics/piecewise-acceleration')
+    assert.equal(registry.getDisciplineOfModule('kinematics', 'piecewise-acceleration').id, 'physics')
+  })
+
   it('模块查询按分类过滤，且不存在的模块返回 undefined', () => {
-    assert.equal(registry.getModules('kinematics').length, 1)
+    assert.equal(registry.getModules('kinematics').length, 2)
     assert.equal(registry.getModules('optics').length, 0)
     assert.equal(registry.getModule('optics', 'uniform-acceleration'), undefined)
   })

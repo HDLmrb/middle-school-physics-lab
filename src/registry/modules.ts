@@ -20,4 +20,15 @@ export const MODULES: ModuleMeta[] = [
     version: '2.0.0',
     loader: () => import('../modules/kinematics/uniform-acceleration/App'),
   },
+  {
+    id: 'piecewise-acceleration',
+    categoryId: 'kinematics',
+    title: '分阶段变加速直线运动',
+    description:
+      '配置 2–5 个恒定加速度阶段，观察阶段边界处的位置与速度连续、加速度阶跃，以及减速反向和负位置运动。',
+    type: 'simulation',
+    status: 'available',
+    version: '1.0.0',
+    loader: () => import('../modules/kinematics/piecewise-acceleration/App'),
+  },
 ]
