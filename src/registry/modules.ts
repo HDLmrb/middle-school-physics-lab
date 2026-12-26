@@ -18,7 +18,6 @@ export const MODULES: ModuleMeta[] = [
     type: 'simulation',
     status: 'available',
     version: '2.0.0',
-    // 阶段 3 迁移后改为模块目录内的入口文件
-    loader: () => import('../App'),
+    loader: () => import('../modules/kinematics/uniform-acceleration/App'),
   },
 ]

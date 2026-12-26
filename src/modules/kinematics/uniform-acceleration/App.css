@@ -21,7 +21,7 @@
   margin-bottom: 4px;
 }
 
-h1 {
+.app h1 {
   font-size: 28px;
   margin: 0;
   letter-spacing: -0.02em;
@@ -556,7 +556,7 @@ h1 {
 }
 
 @media (max-width: 820px) {
-  h1 {
+  .app h1 {
     font-size: 24px;
   }
   .stage-canvas {
