@@ -65,6 +65,17 @@ export const MODULES: ModuleMeta[] = [
     loader: () => import('../modules/kinematics/motion-composition/App'),
   },
   {
+    id: 'projectile-motion',
+    categoryId: 'kinematics',
+    title: '抛体运动模型',
+    description:
+      '通过水平抛出与斜向上抛出的运动演示，观察速度分解、运动轨迹及不同抛射角度对运动的影响。',
+    type: 'simulation',
+    status: 'available',
+    version: '1.0.0',
+    loader: () => import('../modules/kinematics/projectile-motion/App'),
+  },
+  {
     id: 'ticker-timer',
     categoryId: 'inquiry',
     title: '打点计时器实验',

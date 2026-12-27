@@ -14,8 +14,33 @@
 | 3.2.0 | `v3.2.0` | `cfc4dd3` | 2026-12-27 |
 | 3.3.0 | `v3.3.0` | `ba75b96` | 2026-12-27 |
 | 3.4.0 | `v3.4.0` | `git rev-parse v3.4.0`（本版本归档提交） | 2026-12-27 |
+| 3.5.0 | `v3.5.0` | `5132ea5`（小船渡河模型正式归档） | 2026-12-27 |
+| 3.6.0 | `v3.6.0` | `git rev-parse v3.6.0`（本版本归档提交） | 2026-12-27 |
 
 > **标签命名说明（历史遗留）**：仓库中另有一个标签 `v1.0-stable`，它是在 V2.0 开发前为备份稳定版本而创建的，实际指向 `8668c2b`（即 **v1.1.0** 内容，已包含连续动画修复），并非 v1.0.0。为避免混淆，本项目正式版本标签为 `v1.0.0` / `v1.1.0` / `v2.0.0`；`v1.0-stable` 保留作为历史备份标记，不再使用。
+
+---
+
+## [3.6.0] - 2026-12-27（抛体运动模型正式归档）
+
+平台版本 V3.6.0。用户在 iPad 上完成抛体运动模型阶段 C 正式平台入口实机验收并确认无问题后，批准将模块由 `testing` 转为 `available` 并完成正式归档。**本次仅归档抛体运动模型，不创建 GitHub Release，不启动下一模型，不修改其他模块状态、功能与视觉设计。**
+
+> 衔接说明：V3.5.0（标签 `v3.5.0`，提交 `5132ea5`）已归档「小船渡河模型」`available / 1.0.0` 与 `src/core/kinematics2d/` 公共二维运动核心；该版本归档提交仅含源码与测试，本次同步补齐版本记录与归档文档。
+
+### 变更
+
+- `src/registry/modules.ts`：`projectile-motion` 由 `testing / 1.0.0` 升级为 `available / 1.0.0`；模块名称「抛体运动模型」、ID、分类 `kinematics`、路由 `/kinematics/projectile-motion`、简介与懒加载入口保持不变；其他模块状态、版本、路由与功能不变。
+- 正式纳入仓库的抛体运动模块源码：`src/modules/kinematics/projectile-motion/` 下 9 个文件（物理核心 `physics.ts`、交互控制器 `controller.ts`、`App.tsx`、`App.css`、`preview.tsx`、绘图 `draw/{stage,components,chart}.ts` 与 `components/ParamField.tsx`），以及独立开发原型入口 `projectile-prototype.html`。正式页面 eyebrow 为「中学科学互动实验室 · 运动学 · 抛体运动模型」，不含 prototype / 原型 / 开发测试用语。
+- 纳入 5 个专项测试脚本：`scripts/projectile-motion.test.mjs`（阶段 A 物理核心 22 项）、`scripts/projectile-motion-ui.test.mjs`（阶段 B 交互 15 项）、`scripts/projectile-motion-compare.test.mjs`（阶段 B.1 多角度对比 10 项）、`scripts/projectile-motion-layout.test.mjs`（布局与冻结保护 5 项）、`scripts/projectile-motion-integration.test.mjs`（阶段 C 正式集成 9 项）。
+- 同步测试断言：`scripts/registry.test.mjs`、`scripts/ticker-f4.test.mjs`、`scripts/projectile-motion-layout.test.mjs`、`scripts/projectile-motion-integration.test.mjs` 中抛体运动状态断言由 `testing` 同步为 `available`；模块数量断言（运动学 6、全局 7）与阶段 C 保持一致，无删除测试或降低断言标准。
+- 版本与归档文档同步：`README.md`、`CHANGELOG.md`、`DEVELOPMENT_STATUS.md`。
+
+### 验收
+
+- 全量自动化测试 **460 / 460 通过**（27 个测试脚本）；`check:registry`、`tsc -b`、`vite build` 通过；lint 0 error、1 条既有历史警告（`uniform-acceleration/components/PresetBar.tsx:10`，`react(only-export-components)`，未新增警告）。
+- 物理核心 `physics.ts` 与阶段 A 专项测试 SHA256 完全冻结；阶段 B/B.1 控制器、绘制与样式逐字节保持不变。
+- 线上正式入口 Chromium / WebKit **模拟视口**回归各 **42 / 42** 通过，阶段 B.1 原型回归各 **32 / 32**、阶段 B 原型回归各 **49 / 49** 通过；真实 iPad 实机验收由用户完成并确认无问题（模拟视口结果不替代真机验收）。
+- 开放状态：运动学 6 个模块（匀变速直线运动、分阶段变加速直线运动、双车追及与相遇、竖直运动、小船渡河模型、抛体运动模型）均为 `available`；打点计时器实验维持 `testing`，入口与实验交互均开放。
 
 ---
 

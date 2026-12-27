@@ -164,7 +164,7 @@ test('F4-05 平台返回导航正确且复用面包屑', () => {
 
 test('F4-06 旧运动学模块注册与路由不受影响', () => {
   const kinematics = R.getModules('kinematics')
-  assert.equal(kinematics.length, 5)
+  assert.equal(kinematics.length, 6)
   assert.deepEqual(
     kinematics.map((m) => m.id),
     [
@@ -173,6 +173,7 @@ test('F4-06 旧运动学模块注册与路由不受影响', () => {
       'dual-car-chase',
       'vertical-motion',
       'motion-composition',
+      'projectile-motion',
     ],
   )
   for (const m of kinematics.slice(0, 4)) {
@@ -194,6 +195,14 @@ test('F4-06 旧运动学模块注册与路由不受影响', () => {
   assert.equal(typeof added.loader, 'function')
   assert.ok(existsSync(resolve(ROOT, 'src/modules/kinematics/motion-composition/App.tsx')))
   assert.equal(R.getCategory('two-dimensional-motion'), undefined)
+  const projectile = kinematics[5]
+  assert.equal(projectile.id, 'projectile-motion')
+  assert.equal(projectile.title, '抛体运动模型')
+  assert.equal(projectile.status, 'available')
+  assert.equal(R.getModulePath(projectile), '/kinematics/projectile-motion')
+  assert.equal(R.getDisciplineOfModule('kinematics', projectile.id).id, 'physics')
+  assert.equal(typeof projectile.loader, 'function')
+  assert.ok(existsSync(resolve(ROOT, 'src/modules/kinematics/projectile-motion/App.tsx')))
 })
 
 test('F4-07 实验工作区与知识地图内部切换不受影响', () => {
@@ -211,7 +220,7 @@ test('F4-07 实验工作区与知识地图内部切换不受影响', () => {
 test('F4-08 平台注册不引入重复模块或重复路由', () => {
   const keys = R.getModules().map((m) => `${m.categoryId}/${m.id}`)
   assert.equal(new Set(keys).size, keys.length, '模块路径不得重复')
-  assert.equal(R.getModules().length, 6)
+  assert.equal(R.getModules().length, 7)
   assert.equal(readdirSync(resolve(ROOT, 'src/registry')).sort().join(','),
     'categories.ts,disciplines.ts,index.ts,modules.ts,types.ts,validate.ts')
   const platform = read('src/app/PlatformApp.tsx')

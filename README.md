@@ -4,7 +4,7 @@
 
 一个面向中学生的**浏览器端科学交互实验平台**。通过可调参数、实时动画、实时读数与联动图像，帮助学生直观理解科学规律。
 
-**当前版本：V3.4.0**（正式标签 `v3.4.0`；平台与全部已接入模块保持开放，可继续交互与测试）
+**当前版本：V3.6.0**（正式标签 `v3.6.0`；平台与全部已接入模块保持开放，可继续交互与测试）
 
 仓库地址：https://github.com/HDLmrb/middle-school-physics-lab （公开，默认分支 `main`；仓库名为历史名称，平台定位已扩展为中学科学互动实验室）
 
@@ -31,7 +31,9 @@
 │   │   ├── 匀变速直线运动 uniform-acceleration（available，v2.0.0）
 │   │   ├── 分阶段变加速直线运动 piecewise-acceleration（available，v1.0.0，含汽车刹车情景）
 │   │   ├── 双车追及与相遇 dual-car-chase（available，v1.0.0）
-│   │   └── 竖直运动 vertical-motion（available，v1.0.0）
+│   │   ├── 竖直运动 vertical-motion（available，v1.0.0）
+│   │   ├── 小船渡河模型 motion-composition（available，v1.0.0）
+│   │   └── 抛体运动模型 projectile-motion（available，v1.0.0）
 │   ├── 力学 mechanics（planned）
 │   ├── 电学 electricity（planned）
 │   ├── 电磁学 electromagnetism（planned）
@@ -181,11 +183,11 @@ pnpm preview                     # 预览生产构建（支持 SPA fallback）
 | [docs/ACCEPTANCE_TESTS.md](./docs/ACCEPTANCE_TESTS.md) | 实际执行的测试与结果（含未测试项） |
 | [docs/DEPLOYMENT_GUIDE.md](./docs/DEPLOYMENT_GUIDE.md) | 构建、部署、SPA fallback、回滚 |
 
-## 验收状态（V3.4.0）
+## 验收状态（V3.6.0）
 
-- 仓库全量自动化测试：**345 / 345 通过**（19 个测试脚本，含竖直运动 14 项、汽车刹车 15 项、双车与打点计时器各专项）；`check:registry`、`tsc -b`、`vite build` 通过；lint 0 error、1 条既有警告。
-- 浏览器回归（线上生产地址，Chromium 模拟视口）：**61 / 61 通过**；WebKit 27.2 模拟视口：**22 / 22 通过**。
-- 真实设备体验：用户已在 iPad 上完成竖直运动模块实际体验测试，确认未发现问题；其他模块的完整真机验收尚未逐项完成，模拟视口结果不替代真机硬件验收。
+- 仓库全量自动化测试：**460 / 460 通过**（27 个测试脚本，含抛体运动物理核心 22 项、交互 15 项、多角度对比 10 项、布局与冻结 5 项、正式集成 9 项及全部既有模块专项）；`check:registry`、`tsc -b`、`vite build` 通过；lint 0 error、1 条既有历史警告（`uniform-acceleration/components/PresetBar.tsx:10`，未新增警告）。
+- 浏览器回归（线上正式入口，模拟视口）：抛体运动正式入口 Chromium / WebKit 各 **42 / 42 通过**，阶段 B.1 原型回归各 **32 / 32**，阶段 B 原型回归各 **49 / 49**，覆盖 DPR 2 无残影、三角度对比与各自落地、五视口横竖屏布局及返回平台后其他模块回归。
+- 真实设备体验：用户已在 iPad 上完成竖直运动、小船渡河模型与抛体运动模型正式入口实际体验测试，确认无问题；其他模块的完整真机验收尚未逐项完成，模拟视口结果不替代真机硬件验收。
 - 明细见 [docs/ACCEPTANCE_TESTS.md](./docs/ACCEPTANCE_TESTS.md) 与 [CHANGELOG.md](./CHANGELOG.md)。
 
 ## 许可

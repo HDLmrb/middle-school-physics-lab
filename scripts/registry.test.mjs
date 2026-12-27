@@ -173,12 +173,25 @@ describe('真实注册数据', () => {
         'dual-car-chase',
         'vertical-motion',
         'motion-composition',
+        'projectile-motion',
       ],
     )
   })
 
+  it('抛体运动模型归属运动学分类，经由分类归属物理，状态为正式可用', () => {
+    const module = registry.getModule('kinematics', 'projectile-motion')
+    assert.ok(module)
+    assert.equal(module.title, '抛体运动模型')
+    assert.equal(module.type, 'simulation')
+    assert.equal(module.status, 'available')
+    assert.equal(module.version, '1.0.0')
+    assert.equal(typeof module.loader, 'function')
+    assert.equal(registry.getModulePath(module), '/kinematics/projectile-motion')
+    assert.equal(registry.getDisciplineOfModule('kinematics', 'projectile-motion').id, 'physics')
+  })
+
   it('模块查询按分类过滤，且不存在的模块返回 undefined', () => {
-    assert.equal(registry.getModules('kinematics').length, 5)
+    assert.equal(registry.getModules('kinematics').length, 6)
     assert.equal(registry.getModules('optics').length, 0)
     assert.equal(registry.getModule('optics', 'uniform-acceleration'), undefined)
     assert.equal(registry.getModule('two-dimensional-motion', 'motion-composition'), undefined)
