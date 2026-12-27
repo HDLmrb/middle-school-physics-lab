@@ -183,7 +183,7 @@ pnpm preview                     # 预览生产构建（支持 SPA fallback）
 
 ## 验收状态（V3.4.0）
 
-- 仓库全量自动化测试：**345 / 345 通过**（20 个测试脚本，含竖直运动 14 项、汽车刹车 15 项、双车与打点计时器各专项）；`check:registry`、`tsc -b`、`vite build` 通过；lint 0 error、1 条既有警告。
+- 仓库全量自动化测试：**345 / 345 通过**（19 个测试脚本，含竖直运动 14 项、汽车刹车 15 项、双车与打点计时器各专项）；`check:registry`、`tsc -b`、`vite build` 通过；lint 0 error、1 条既有警告。
 - 浏览器回归（线上生产地址，Chromium 模拟视口）：**61 / 61 通过**；WebKit 27.2 模拟视口：**22 / 22 通过**。
 - 真实设备体验：用户已在 iPad 上完成竖直运动模块实际体验测试，确认未发现问题；其他模块的完整真机验收尚未逐项完成，模拟视口结果不替代真机硬件验收。
 - 明细见 [docs/ACCEPTANCE_TESTS.md](./docs/ACCEPTANCE_TESTS.md) 与 [CHANGELOG.md](./CHANGELOG.md)。

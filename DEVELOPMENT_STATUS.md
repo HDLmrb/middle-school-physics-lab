@@ -11,7 +11,7 @@
 |---|---|
 | 平台版本 / 正式标签 | V3.4.0 / `v3.4.0`（历史标签：`v3.0.0`、`v3.1.0`、`v3.2.0`、`v3.3.0`、`v1.0.0`、`v1.1.0`、`v2.0.0` 及历史备份 `v1.0-stable`） |
 | 已注册模块 | 5 个：匀变速直线运动 `available/2.0.0`、分阶段变加速直线运动 `available/1.0.0`、双车追及与相遇 `available/1.0.0`、竖直运动 `available/1.0.0`、打点计时器实验 `testing/1.0.0`（入口开放） |
-| 全量自动化测试 | **345 / 345 通过**（20 个脚本；`check:registry`、`tsc -b`、`vite build` 通过，lint 0 error / 1 条既有警告） |
+| 全量自动化测试 | **345 / 345 通过**（19 个脚本；`check:registry`、`tsc -b`、`vite build` 通过，lint 0 error / 1 条既有警告） |
 | 浏览器回归 | 线上 Chromium 模拟视口 **61 / 61**、WebKit 27.2 模拟视口 **22 / 22** 通过；真实 iPad 竖直运动体验由用户完成并确认无问题 |
 | GitHub 仓库 | https://github.com/HDLmrb/middle-school-physics-lab （公开，默认分支 `main`） |
 | 在线演示 | https://a5e41e3fa4a144ebc.app.workbuddy.host/?sharecode=IJTCBJ2HCR |
