@@ -100,6 +100,7 @@ describe('真实注册数据', () => {
         'inquiry',
       ],
     )
+    assert.equal(registry.getCategory('two-dimensional-motion'), undefined, '不再保留独立的二维运动分类')
     for (const c of categories) {
       assert.equal(c.disciplineId, 'physics')
     }
@@ -151,10 +152,36 @@ describe('真实注册数据', () => {
     assert.equal(registry.getDisciplineOfModule('kinematics', 'vertical-motion').id, 'physics')
   })
 
+  it('小船渡河模型归属运动学分类，并经由分类归属物理', () => {
+    const category = registry.getCategory('kinematics')
+    assert.ok(category)
+    assert.equal(category.status, 'available')
+    const module = registry.getModule('kinematics', 'motion-composition')
+    assert.ok(module)
+    assert.equal(module.title, '小船渡河模型')
+    assert.equal(module.type, 'simulation')
+    assert.equal(module.status, 'available')
+    assert.equal(module.version, '1.0.0')
+    assert.equal(typeof module.loader, 'function')
+    assert.equal(registry.getModulePath(module), '/kinematics/motion-composition')
+    assert.equal(registry.getDisciplineOfModule('kinematics', 'motion-composition').id, 'physics')
+    assert.deepEqual(
+      registry.getModules('kinematics').map((m) => m.id),
+      [
+        'uniform-acceleration',
+        'piecewise-acceleration',
+        'dual-car-chase',
+        'vertical-motion',
+        'motion-composition',
+      ],
+    )
+  })
+
   it('模块查询按分类过滤，且不存在的模块返回 undefined', () => {
-    assert.equal(registry.getModules('kinematics').length, 4)
+    assert.equal(registry.getModules('kinematics').length, 5)
     assert.equal(registry.getModules('optics').length, 0)
     assert.equal(registry.getModule('optics', 'uniform-acceleration'), undefined)
+    assert.equal(registry.getModule('two-dimensional-motion', 'motion-composition'), undefined)
   })
 })
 

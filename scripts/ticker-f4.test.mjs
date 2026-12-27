@@ -164,12 +164,18 @@ test('F4-05 平台返回导航正确且复用面包屑', () => {
 
 test('F4-06 旧运动学模块注册与路由不受影响', () => {
   const kinematics = R.getModules('kinematics')
-  assert.equal(kinematics.length, 4)
+  assert.equal(kinematics.length, 5)
   assert.deepEqual(
     kinematics.map((m) => m.id),
-    ['uniform-acceleration', 'piecewise-acceleration', 'dual-car-chase', 'vertical-motion'],
+    [
+      'uniform-acceleration',
+      'piecewise-acceleration',
+      'dual-car-chase',
+      'vertical-motion',
+      'motion-composition',
+    ],
   )
-  for (const m of kinematics) {
+  for (const m of kinematics.slice(0, 4)) {
     assert.equal(m.status, 'available')
     assert.equal(m.version, m.id === 'uniform-acceleration' ? '2.0.0' : '1.0.0')
     assert.equal(m.categoryId, 'kinematics')
@@ -178,6 +184,16 @@ test('F4-06 旧运动学模块注册与路由不受影响', () => {
     assert.equal(typeof m.loader, 'function')
     assert.ok(existsSync(resolve(ROOT, `src/modules/kinematics/${m.id}/App.tsx`)))
   }
+  const added = kinematics[4]
+  assert.equal(added.id, 'motion-composition')
+  assert.equal(added.title, '小船渡河模型')
+  assert.equal(added.status, 'available')
+  assert.equal(added.version, '1.0.0')
+  assert.equal(R.getModulePath(added), '/kinematics/motion-composition')
+  assert.equal(R.getDisciplineOfModule('kinematics', added.id).id, 'physics')
+  assert.equal(typeof added.loader, 'function')
+  assert.ok(existsSync(resolve(ROOT, 'src/modules/kinematics/motion-composition/App.tsx')))
+  assert.equal(R.getCategory('two-dimensional-motion'), undefined)
 })
 
 test('F4-07 实验工作区与知识地图内部切换不受影响', () => {
@@ -195,7 +211,7 @@ test('F4-07 实验工作区与知识地图内部切换不受影响', () => {
 test('F4-08 平台注册不引入重复模块或重复路由', () => {
   const keys = R.getModules().map((m) => `${m.categoryId}/${m.id}`)
   assert.equal(new Set(keys).size, keys.length, '模块路径不得重复')
-  assert.equal(R.getModules().length, 5)
+  assert.equal(R.getModules().length, 6)
   assert.equal(readdirSync(resolve(ROOT, 'src/registry')).sort().join(','),
     'categories.ts,disciplines.ts,index.ts,modules.ts,types.ts,validate.ts')
   const platform = read('src/app/PlatformApp.tsx')

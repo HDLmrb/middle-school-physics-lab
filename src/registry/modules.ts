@@ -54,6 +54,17 @@ export const MODULES: ModuleMeta[] = [
     loader: () => import('../modules/kinematics/vertical-motion/App'),
   },
   {
+    id: 'motion-composition',
+    categoryId: 'kinematics',
+    title: '小船渡河模型',
+    description:
+      '以小船渡河研究运动的合成与分解：最短时间、正对岸与自由调节三种预设，联动速度矢量合成图、x/y 分运动与 x-t、y-t 同轴图像。',
+    type: 'simulation',
+    status: 'available',
+    version: '1.0.0',
+    loader: () => import('../modules/kinematics/motion-composition/App'),
+  },
+  {
     id: 'ticker-timer',
     categoryId: 'inquiry',
     title: '打点计时器实验',
