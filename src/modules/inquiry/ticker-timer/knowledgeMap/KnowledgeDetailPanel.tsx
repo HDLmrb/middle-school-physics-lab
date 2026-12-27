@@ -328,7 +328,7 @@ export function KnowledgeDetailPanel({
       </div>
 
       <div className="tlm-block tlm-jump-block">
-        <h4>相关实验阶段跳转（遵守既有门禁）</h4>
+        <h4>相关实验阶段跳转</h4>
         {stages.length > 0 ? (
           <div className="tlm-jump-list">
             {stages.map(stage => {

@@ -266,13 +266,15 @@ describe('C 状态与只读保护（源码级）', () => {
     assert.ok(ws.includes('const locked = item.id === 4 && !measurementUnlocked'))
   })
 
-  it('C4 不新增第二套测量状态，不改变既有阶段门禁', () => {
+  it('C4 不新增第二套测量状态，阶段四入口自由开放', () => {
     assert.ok(ws.includes('useState(0)'))
     assert.ok(ws.includes('onConfirmedCountChange'))
     assert.ok(!ws.includes('createMeasurementRecords'))
     assert.ok(!ws.includes('confirmDraft'))
     assert.ok(!ws.includes('useMeasurementData'))
-    assert.ok(ws.includes('if (dStatus.finished) setStage(4)'))
+    assert.ok(ws.includes('const measurementUnlocked = true'))
+    assert.ok(ws.includes('const enterMeasurement = useCallback(() => {'))
+    assert.ok(ws.includes('setStage(4)'))
     assert.ok(ws.includes('disabled={stage === 6 || (stage === 3 && !measurementUnlocked)}'))
   })
 

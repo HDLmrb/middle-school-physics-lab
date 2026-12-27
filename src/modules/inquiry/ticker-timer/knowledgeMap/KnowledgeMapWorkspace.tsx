@@ -177,7 +177,7 @@ export function KnowledgeMapWorkspace({ experimentFinished, onJumpToStage }: Pro
         <button
           type="button"
           className="tlm-btn"
-          onClick={() => onJumpToStage(experimentFinished ? 4 : 3)}
+          onClick={() => onJumpToStage(4)}
           data-f2c="back-to-workspace"
         >
           返回实验工作区

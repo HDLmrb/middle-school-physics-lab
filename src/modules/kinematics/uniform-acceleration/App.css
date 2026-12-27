@@ -584,3 +584,82 @@
     flex: 1 1 100%;
   }
 }
+
+/* —— 统一教学布局：观察区 → 三张图像 → 参数区 —— */
+/* 仅调整布局顺序与响应式尺寸，不改动组件逻辑与物理计算 */
+.layout {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.layout > .stage-card { order: 1; }
+.layout > .charts-card { order: 2; }
+.layout > .presets { order: 3; }
+.layout > .params-card { order: 4; }
+
+.app {
+  padding: 16px 18px 40px;
+}
+
+.topbar { margin-bottom: 10px; }
+.presets { margin: 0; }
+.card { padding: 12px 14px; }
+.card-head { margin-bottom: 8px; }
+
+.stage-canvas { height: 170px; }
+.chart-canvas { height: 190px; }
+
+.charts-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.readouts {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.readout { padding: 6px 9px; }
+.readout strong { font-size: 18px; }
+.controls { margin-top: 8px; }
+.time-control { margin-top: 8px; padding-top: 8px; }
+.params-card { padding: 14px 16px; }
+
+/* iPad 横屏与矮桌面窗口：压缩观察区高度，尽量同屏看到小车与三图 */
+@media (min-width: 900px) and (max-height: 860px) {
+  .app { padding: 10px 14px 32px; }
+  .topbar { margin-bottom: 8px; }
+  .presets { margin-bottom: 8px; }
+  .layout { gap: 10px; }
+  .card { padding: 10px 12px; }
+  .card-head { margin-bottom: 6px; }
+  .stage-canvas { height: 130px; }
+  .chart-canvas { height: 160px; }
+  .charts-grid { gap: 8px; }
+  .readouts { margin-top: 6px; gap: 6px; }
+  .readout { padding: 5px 7px; }
+  .readout strong { font-size: 16px; }
+  .controls { margin-top: 6px; }
+  .time-control { margin-top: 6px; padding-top: 6px; }
+  .params-card { padding: 12px 14px; }
+}
+
+/* iPad 竖屏：三图前两张并排、第三张全宽，保证坐标与刻度可读 */
+@media (max-width: 899px) {
+  .charts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .charts-grid .chart-canvas:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .charts-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .charts-grid .chart-canvas:last-child {
+    grid-column: auto;
+  }
+}

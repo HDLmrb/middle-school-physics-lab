@@ -32,6 +32,17 @@ export const MODULES: ModuleMeta[] = [
     loader: () => import('../modules/kinematics/piecewise-acceleration/App'),
   },
   {
+    id: 'dual-car-chase',
+    categoryId: 'kinematics',
+    title: '双车追及与相遇',
+    description:
+      '同时观察 A、B 两辆小车的运动，调节各自的初始位置、初速度与加速度，切换典型追及与相遇情景，查看实时读数、追及/相遇事件与 x-t、v-t、a-t 三张联动图像。',
+    type: 'simulation',
+    status: 'testing',
+    version: '0.1.0',
+    loader: () => import('../modules/kinematics/dual-car-chase/App'),
+  },
+  {
     id: 'ticker-timer',
     categoryId: 'inquiry',
     title: '打点计时器实验',

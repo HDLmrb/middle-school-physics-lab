@@ -270,22 +270,6 @@ export default function App() {
         </div>
       </header>
 
-      <div className="pa-presets" role="group" aria-label="典型实验预设">
-        <span className="pa-presets-title">典型实验</span>
-        {PRESETS.map((preset) => (
-          <button
-            key={preset.id}
-            type="button"
-            className={`pa-preset-btn ${presetId === preset.id ? 'active' : ''}`}
-            onClick={() => handlePreset(preset.id)}
-            title={preset.desc}
-          >
-            <span className="pa-preset-name">{preset.name}</span>
-            <span className="pa-preset-desc">{preset.desc}</span>
-          </button>
-        ))}
-      </div>
-
       <main className="pa-layout">
         <section className="pa-card pa-stage-card">
           <div className="pa-card-head">
@@ -538,6 +522,22 @@ export default function App() {
             <canvas ref={aChartRef} className="pa-chart-canvas" aria-label="加速度时间图像" />
           </div>
         </section>
+
+        <div className="pa-presets" role="group" aria-label="典型实验预设">
+          <span className="pa-presets-title">典型实验</span>
+          {PRESETS.map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              className={`pa-preset-btn ${presetId === preset.id ? 'active' : ''}`}
+              onClick={() => handlePreset(preset.id)}
+              title={preset.desc}
+            >
+              <span className="pa-preset-name">{preset.name}</span>
+              <span className="pa-preset-desc">{preset.desc}</span>
+            </button>
+          ))}
+        </div>
       </main>
     </div>
   )

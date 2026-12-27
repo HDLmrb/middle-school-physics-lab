@@ -225,17 +225,11 @@ export function experimentStagesOf(node: KnowledgeNode): readonly KnowledgeStage
   return [...stages].sort((a, b) => a - b) as KnowledgeStage[]
 }
 
-/** 受控跳转判定：仅阶段 4 依赖 D 阶段完成门禁，不改变 F1 原有门禁 */
-export function jumpPermission(stage: KnowledgeStage, experimentFinished: boolean): {
+/** 实际测试开放：全部实验阶段均可从知识地图直达，跳转不改变 D/E 状态 */
+export function jumpPermission(_stage: KnowledgeStage, _experimentFinished: boolean): {
   readonly allowed: boolean
   readonly reason: string
 } {
-  if (stage === 4 && !experimentFinished) {
-    return {
-      allowed: false,
-      reason: '阶段四需先完成装置搭建与实验操作、取得纸带后开放；知识地图不可绕过该门禁。',
-    }
-  }
   return { allowed: true, reason: '' }
 }
 

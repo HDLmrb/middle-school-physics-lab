@@ -41,7 +41,12 @@ after(async () => {
 
 const MODULE_DIR = 'src/modules/inquiry/ticker-timer/'
 
-/** F3 冻结的最终 SHA256 基线（F4 开发前逐文件核对一致） */
+/**
+ * F3 冻结的最终 SHA256 基线（F4 开发前逐文件核对一致）。
+ * 实际测试开放阶段仅等价更新 TickerLabWorkspace.tsx、KnowledgeMapWorkspace.tsx
+ * 与两个旧运动学模型 App.tsx 的哈希（解除阶段四门禁、统一观察区→三图→参数区布局，
+ * 均为布局/入口调整，不改物理核心与操作顺序），其余 24 项零变化。
+ */
 const FROZEN_SHA256 = {
   'src/app/PlatformApp.tsx': '6c04f07ecdcf33737b377b4d503f6068cb054db7f73628279186c7d27b1ebd43',
   'src/app/PlatformLayout.tsx': '0bed1f50e5ab2808734f9eafd9904e44c0b1fa3e429fe6f6bbbe9a282ebc1d43',
@@ -55,7 +60,7 @@ const FROZEN_SHA256 = {
   'src/modules/inquiry/ticker-timer/view.ts': '3cd7784c4f6c8f77ff0de2b8e6255c4309a55649db245c023d8e9c83a8e974df',
   'src/modules/inquiry/ticker-timer/apparatus.ts': '5763899db5fd513c41b47eb41639506e0d833faef8da3019d8954ff04ec38a3a',
   'src/modules/inquiry/ticker-timer/App.tsx': '68d221a3985be0f2554ec6e5a56f543f6d9a211fe43b6648ad9bb94bf3f1725d',
-  'src/modules/inquiry/ticker-timer/TickerLabWorkspace.tsx': '1456172b9622e30990805c75089a31b3475cd1d68226dc746a950172213d604d',
+  'src/modules/inquiry/ticker-timer/TickerLabWorkspace.tsx': '8f056f632235df0a8c2ea144b67e9bd672b2f5cb21d1cbc58c3a8b5ff921d43b',
   'src/modules/inquiry/ticker-timer/MeasurementReadOnlyGuard.tsx': '99243542df19a63b6eea943c241907b3b76a93f45cd779155d0d81f38b8f3808',
   'src/modules/inquiry/ticker-timer/components/TapeResult.tsx': '8837da8d2d78ca006e02dd09d4d406c69522255e2dfa41a23f4ab231d3b5fa01',
   'src/modules/inquiry/ticker-timer/measurement/E1App.tsx': '12ffc25c3367fa5c8d632c80c4b281439de401c81c28d33340445001afc7401a',
@@ -64,11 +69,11 @@ const FROZEN_SHA256 = {
   'src/modules/inquiry/ticker-timer/measurement/data/fitSelection.ts': '0d3ea13acabdc3af02fcfb20b65e9b7cf3d2505589838481f047f468fb2e1d93',
   'src/modules/inquiry/ticker-timer/measurement/data/useMeasurementData.ts': 'fc6ad59341cf7b5c611a0d21afa5048b19f8a1f948dce3f004139fc0b0e34cb7',
   'src/modules/inquiry/ticker-timer/knowledge/knowledgeGraphData.ts': '9d7730f0502cb3be83fefa1b490f5d10d430d5ac61acf8cbe2ce529fb3a07d9c',
-  'src/modules/inquiry/ticker-timer/knowledgeMap/KnowledgeMapWorkspace.tsx': '6f6d6af8275f4571df39e992bbc01a64b68b771e8140c293091be7d6eb67916c',
-  'src/modules/kinematics/uniform-acceleration/App.tsx': '9e87615d33555ed818ac16539d96deb80fe02835ea11501a43e09af031f8d85a',
+  'src/modules/inquiry/ticker-timer/knowledgeMap/KnowledgeMapWorkspace.tsx': 'c0c99f57a3881748f0b80bc19cbe6bebccdb3e2263e100e54f0aefbf8eb35b24',
+  'src/modules/kinematics/uniform-acceleration/App.tsx': '07f0a070836a2929fd4ecd522e1a8622c9c20cb00daefac3a39b9ce2754268c3',
   'src/modules/kinematics/uniform-acceleration/physics.ts': '07b6752d28b564b53d9c8b33ab3b8f91b0141765f7ca595d9a033202c522b035',
   'src/modules/kinematics/uniform-acceleration/view.ts': 'b3d60593d15c02abc711dad0e1402dc27f4d5624effa4b65919c7e58255183ac',
-  'src/modules/kinematics/piecewise-acceleration/App.tsx': '740fc8feafff3df6a77d399ee725576cd67827765a55d66dad801c6fbfccec98',
+  'src/modules/kinematics/piecewise-acceleration/App.tsx': 'b6b937dc09703d43d8731c68322be338998be58d1358b53ad5e9de333fa326ed',
   'src/modules/kinematics/piecewise-acceleration/physics.ts': 'fe1d91f43885d9e33c048d976c459b0c4982586a7dc687ab0399fddc05ba13a1',
   'src/modules/kinematics/piecewise-acceleration/view.ts': '972e071d01456fe08dbc2f7cab87b6438b171c890c113c52dd1aa6752d48d70f',
 }
@@ -158,13 +163,13 @@ test('F4-05 平台返回导航正确且复用面包屑', () => {
 
 test('F4-06 旧运动学模块注册与路由不受影响', () => {
   const kinematics = R.getModules('kinematics')
-  assert.equal(kinematics.length, 2)
+  assert.equal(kinematics.length, 3)
   assert.deepEqual(
     kinematics.map((m) => m.id),
-    ['uniform-acceleration', 'piecewise-acceleration'],
+    ['uniform-acceleration', 'piecewise-acceleration', 'dual-car-chase'],
   )
   for (const m of kinematics) {
-    assert.equal(m.status, 'available')
+    assert.equal(m.status, m.id === 'dual-car-chase' ? 'testing' : 'available')
     assert.equal(m.categoryId, 'kinematics')
     assert.equal(R.getDisciplineOfModule('kinematics', m.id).id, 'physics')
     assert.equal(R.getModulePath(m), `/kinematics/${m.id}`)
@@ -180,7 +185,7 @@ test('F4-07 实验工作区与知识地图内部切换不受影响', () => {
   assert.ok(ws.includes('data-tlw="layout"') && ws.includes('data-tlw="knowledge-map-host"'))
   assert.ok(ws.includes('tlw-workspace-hidden') && ws.includes('inert=') && ws.includes('aria-hidden='))
   assert.ok(ws.includes('<DExperimentAdapter') && ws.includes('<E3Controller />'))
-  assert.ok(ws.includes('onJumpFromKnowledgeMap') && ws.includes('dStatus.finished'), '知识地图受控跳转门禁保留')
+  assert.ok(ws.includes('onJumpFromKnowledgeMap') && ws.includes('const measurementUnlocked = true'), '知识地图跳转与测量入口开放保留')
   const guard = read(`${MODULE_DIR}MeasurementReadOnlyGuard.tsx`)
   assert.ok(guard.includes('data-e2="e2-app"'), 'E3 唯一实例保护仍在')
 })
@@ -188,7 +193,7 @@ test('F4-07 实验工作区与知识地图内部切换不受影响', () => {
 test('F4-08 平台注册不引入重复模块或重复路由', () => {
   const keys = R.getModules().map((m) => `${m.categoryId}/${m.id}`)
   assert.equal(new Set(keys).size, keys.length, '模块路径不得重复')
-  assert.equal(R.getModules().length, 3)
+  assert.equal(R.getModules().length, 4)
   assert.equal(readdirSync(resolve(ROOT, 'src/registry')).sort().join(','),
     'categories.ts,disciplines.ts,index.ts,modules.ts,types.ts,validate.ts')
   const platform = read('src/app/PlatformApp.tsx')

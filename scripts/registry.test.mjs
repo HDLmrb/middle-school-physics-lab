@@ -133,8 +133,16 @@ describe('真实注册数据', () => {
     assert.equal(registry.getDisciplineOfModule('kinematics', 'piecewise-acceleration').id, 'physics')
   })
 
+  it('双车追及与相遇归属运动学，并经由分类归属物理，状态为 testing', () => {
+    const module = registry.getModule('kinematics', 'dual-car-chase')
+    assert.ok(module)
+    assert.equal(module.status, 'testing')
+    assert.equal(registry.getModulePath(module), '/kinematics/dual-car-chase')
+    assert.equal(registry.getDisciplineOfModule('kinematics', 'dual-car-chase').id, 'physics')
+  })
+
   it('模块查询按分类过滤，且不存在的模块返回 undefined', () => {
-    assert.equal(registry.getModules('kinematics').length, 2)
+    assert.equal(registry.getModules('kinematics').length, 3)
     assert.equal(registry.getModules('optics').length, 0)
     assert.equal(registry.getModule('optics', 'uniform-acceleration'), undefined)
   })

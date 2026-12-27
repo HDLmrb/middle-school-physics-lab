@@ -620,3 +620,92 @@
     height: 180px;
   }
 }
+
+/* —— 统一教学布局：观察区 → 三张图像 → 参数区 —— */
+/* 仅调整布局顺序与响应式尺寸，不改动组件逻辑与物理计算 */
+.pa-app {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 16px 18px 40px;
+}
+
+.pa-topbar { padding: 0; margin-bottom: 10px; }
+.pa-presets { margin-bottom: 12px; }
+
+.pa-layout {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto;
+  gap: 12px;
+}
+
+.pa-stage-card,
+.pa-charts-card,
+.pa-params-card {
+  grid-column: auto;
+  grid-row: auto;
+}
+
+.pa-stage-card { order: 1; }
+.pa-charts-card { order: 2; }
+.pa-presets { order: 3; margin: 0; }
+.pa-params-card { order: 4; }
+
+.pa-card { padding: 12px 14px; }
+.pa-card-head { margin-bottom: 8px; }
+.pa-stage-canvas { height: 170px; }
+.pa-chart-canvas { height: 190px; }
+
+.pa-charts-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pa-readouts {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.pa-readout { padding: 6px 8px; }
+.pa-readout strong { font-size: 16px; }
+.pa-controls { margin-top: 8px; }
+.pa-time-control { margin-top: 8px; padding-top: 8px; }
+.pa-params-card { padding: 14px 16px; }
+
+/* iPad 横屏与矮桌面窗口：压缩观察区高度，尽量同屏看到小车与三图 */
+@media (min-width: 900px) and (max-height: 860px) {
+  .pa-app { padding: 10px 14px 32px; }
+  .pa-topbar { margin-bottom: 8px; }
+  .pa-presets { margin-bottom: 8px; }
+  .pa-layout { gap: 10px; }
+  .pa-card { padding: 10px 12px; }
+  .pa-card-head { margin-bottom: 6px; }
+  .pa-stage-canvas { height: 130px; }
+  .pa-chart-canvas { height: 160px; }
+  .pa-charts-grid { gap: 8px; }
+  .pa-readouts { margin-top: 6px; gap: 6px; }
+  .pa-readout { padding: 5px 6px; }
+  .pa-readout strong { font-size: 14px; }
+  .pa-controls { margin-top: 6px; }
+  .pa-time-control { margin-top: 6px; padding-top: 6px; }
+  .pa-params-card { padding: 12px 14px; }
+}
+
+/* iPad 竖屏：三图前两张并排、第三张全宽，保证坐标与刻度可读 */
+@media (max-width: 899px) {
+  .pa-charts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pa-charts-grid .pa-chart-canvas:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .pa-charts-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pa-charts-grid .pa-chart-canvas:last-child {
+    grid-column: auto;
+  }
+}

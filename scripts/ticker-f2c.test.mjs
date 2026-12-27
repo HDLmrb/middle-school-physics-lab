@@ -294,13 +294,13 @@ test('C2 D/E 单实例常驻、只读保护延续且无第二套数据', () => {
   ])
 })
 
-test('C3 受控实验阶段跳转与门禁判定', () => {
+test('C3 受控实验阶段跳转：全阶段直达且不改变 D/E 状态', () => {
   const ws = FILES['TickerLabWorkspace.tsx']
-  assert.ok(ws.includes('if (target === 4 && !dStatus.finished)'))
-  assert.ok(ws.includes('setStage(3)'))
+  assert.ok(ws.includes('const onJumpFromKnowledgeMap = useCallback((target: KnowledgeStage) => {'))
+  assert.ok(ws.includes('setStage(target)'))
   assert.ok(ws.includes('onJumpToStage={onJumpFromKnowledgeMap}'))
-  assert.equal(V.jumpPermission(4, false).allowed, false)
-  assert.match(V.jumpPermission(4, false).reason, /不可绕过/)
+  assert.equal(V.jumpPermission(4, false).allowed, true)
+  assert.equal(V.jumpPermission(4, false).reason, '')
   assert.equal(V.jumpPermission(4, true).allowed, true)
   for (const s of [1, 2, 3, 5, 6]) assert.equal(V.jumpPermission(s, false).allowed, true)
   assert.ok(V.experimentStagesOf(KNOWLEDGE_NODES.find(n => n.id === 'KM-05-07')).includes(5))

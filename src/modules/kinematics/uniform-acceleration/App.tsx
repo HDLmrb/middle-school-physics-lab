@@ -228,8 +228,6 @@ export default function App() {
         </div>
       </header>
 
-      <PresetBar activeId={matchPreset?.id ?? presetId} onSelect={handlePreset} />
-
       <main className="layout">
         <section className="card stage-card">
           <div className="card-head">
@@ -438,6 +436,8 @@ export default function App() {
             <canvas ref={aChartRef} className="chart-canvas" aria-label="加速度时间图像" />
           </div>
         </section>
+
+        <PresetBar activeId={matchPreset?.id ?? presetId} onSelect={handlePreset} />
       </main>
     </div>
   )

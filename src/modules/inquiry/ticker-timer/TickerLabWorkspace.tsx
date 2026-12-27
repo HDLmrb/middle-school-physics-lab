@@ -4,6 +4,9 @@
  * 平级入口：实验工作区 / 知识地图（F2c 正式接入，移除待开发占位）。
  * 工作区内部六阶段导航；阶段 D 适配层与唯一一份 E3Controller 全程常驻挂载，
  * 仅通过保尺寸隐藏切换显示，确保实验操作与测量分析状态跨阶段、跨工作区不丢失。
+ *
+ * 实际测试开放：阶段四入口不设完成前置门禁，可直接进入纸带测量与数据处理；
+ * 阶段二、三内部必要装配与操作顺序仍由 D 的 state.ts 保持。
  */
 
 import { useCallback, useState } from 'react'
@@ -85,16 +88,11 @@ export function TickerLabWorkspace() {
     setStage(target)
   }, [])
 
-  /** F2c：知识地图受控跳转；返回工作区并遵守既有阶段四门禁，不改变 D/E 状态 */
+  /** F2c：知识地图受控跳转；返回工作区并直达目标阶段，不改变 D/E 状态 */
   const onJumpFromKnowledgeMap = useCallback((target: KnowledgeStage) => {
-    if (target === 4 && !dStatus.finished) {
-      setEntry('workspace')
-      setStage(3)
-      return
-    }
     setEntry('workspace')
     setStage(target)
-  }, [dStatus.finished])
+  }, [])
 
   const onSnapshot = useCallback((snapshot: DExperimentSnapshot) => {
     setDStatus(prev =>
@@ -110,11 +108,12 @@ export function TickerLabWorkspace() {
   }, [])
 
   const enterMeasurement = useCallback(() => {
-    if (dStatus.finished) setStage(4)
-  }, [dStatus.finished])
+    setStage(4)
+  }, [])
 
   const current = STAGES[stage - 1]
-  const measurementUnlocked = dStatus.finished
+  // 实际测试开放：测量入口不依赖 D 阶段完成状态；D 内部必要操作顺序保持不变
+  const measurementUnlocked = true
   const readyForEvidence = measurementUnlocked && confirmedCount > 0
   const measurementReadOnly = stage !== 4 || entry !== 'workspace'
   const showMeasurement = stage === 4 || ((stage === 5 || stage === 6) && readyForEvidence)
@@ -188,7 +187,7 @@ export function TickerLabWorkspace() {
               <p className="tlw-stage-goal">{current.goal}</p>
               {stage === 4 && measurementUnlocked && (
                 <div className="tlw-context" data-tlw="measurement-context">
-                  已完成实验 · 设备：{deviceName} · 打点频率：{E1_PARAMS.frequencyHz} Hz ·
+                  测量入口已开放 · 设备：{deviceName} · 打点频率：{E1_PARAMS.frequencyHz} Hz ·
                   实验持续时间：{E1_PARAMS.duration.toFixed(2)} s
                 </div>
               )}

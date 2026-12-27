@@ -1,0 +1,834 @@
+/* 双车追及与相遇模块样式：视觉参数继承 uniform-acceleration/App.css，统一使用 dc- 前缀避免全局冲突 */
+
+.dc-app {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+  color: var(--text);
+}
+
+.dc-topbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.dc-eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--blue);
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.dc-app h1 {
+  font-size: 28px;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.dc-formula {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dc-formula span {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 13px;
+  color: #334155;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+.dc-formula sub {
+  font-size: 10px;
+}
+
+/* —— 阶段 A 原型提示 —— */
+.dc-prototype-banner {
+  font-size: 12px;
+  line-height: 1.6;
+  color: #92400e;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 10px;
+  padding: 9px 12px;
+  margin-bottom: 14px;
+}
+
+.dc-prototype-banner strong {
+  color: #b45309;
+}
+
+/* —— 典型情景预设 —— */
+.dc-presets {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.dc-presets-title {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  padding-right: 4px;
+}
+
+.dc-preset-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 10px;
+  padding: 8px 12px;
+  min-height: 44px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.dc-preset-btn:hover {
+  background: #f8fafc;
+}
+
+.dc-preset-btn.active {
+  border-color: var(--blue);
+  background: #eff6ff;
+}
+
+.dc-preset-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.dc-preset-desc {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* —— 布局 —— */
+.dc-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.dc-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.05);
+  min-width: 0;
+}
+
+.dc-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.dc-card-head h2 {
+  font-size: 16px;
+  margin: 0;
+  font-weight: 700;
+}
+
+.dc-card-sub,
+.dc-chart-legend {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.dc-head-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dc-car-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.dc-car-legend i,
+.dc-chart-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  vertical-align: -1px;
+}
+
+.dc-chart-legend i {
+  margin-left: 4px;
+}
+
+.dc-badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--green);
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+.dc-stage-canvas {
+  display: block;
+  width: 100%;
+  height: 240px;
+}
+
+.dc-chart-canvas {
+  display: block;
+  width: 100%;
+  height: 220px;
+}
+
+.dc-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 14px;
+}
+
+.dc-chart-notes {
+  margin-top: 12px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.dc-chart-notes p {
+  margin: 0;
+}
+
+.dc-chart-notes-events {
+  margin-top: 4px !important;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  color: #475569;
+}
+
+/* —— 实时物理量 —— */
+.dc-readouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.dc-readout {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 12px;
+}
+
+.dc-readout-label {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+
+.dc-readout strong {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.dc-readout small {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.dc-readout.accent-car-a strong {
+  color: var(--blue);
+}
+
+.dc-readout.accent-car-b strong {
+  color: var(--amber);
+}
+
+.dc-readout.accent-gap strong {
+  color: var(--green);
+}
+
+.dc-event-text {
+  font-size: 12px !important;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.dc-event-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.dc-event-chip {
+  border: 1px solid #fde68a;
+  background: #fffbeb;
+  color: #b45309;
+  border-radius: 8px;
+  padding: 5px 9px;
+  min-height: 32px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dc-event-chip:hover {
+  background: #fef3c7;
+}
+
+/* —— 控制按钮 —— */
+.dc-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.dc-btn {
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text);
+  border-radius: 10px;
+  padding: 9px 16px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s, background 0.15s;
+}
+
+.dc-btn:hover {
+  background: #f1f5f9;
+}
+
+.dc-btn:active {
+  transform: translateY(1px);
+}
+
+.dc-btn.primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+  min-width: 116px;
+}
+
+.dc-btn.primary:hover {
+  background: #1d4ed8;
+}
+
+.dc-btn.small {
+  min-height: 44px;
+  padding: 8px 14px;
+}
+
+.dc-step-group,
+.dc-speed-group {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.dc-btn.step {
+  border: none;
+  border-radius: 0;
+  padding: 9px 12px;
+  font-size: 13px;
+}
+
+.dc-btn.step + .dc-btn.step {
+  border-left: 1px solid var(--border);
+}
+
+.dc-speed-btn {
+  border: none;
+  background: #fff;
+  padding: 9px 14px;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.dc-speed-btn + .dc-speed-btn {
+  border-left: 1px solid var(--border);
+}
+
+.dc-speed-btn.active {
+  background: #eff6ff;
+  color: var(--blue);
+}
+
+/* —— 时间控制 —— */
+.dc-time-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border);
+}
+
+.dc-time-label {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.dc-time-label strong {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.dc-time-total {
+  font-variant-numeric: tabular-nums;
+}
+
+.dc-time-slider {
+  flex: 1 1 220px;
+  min-width: 160px;
+  height: 6px;
+  border-radius: 999px;
+  appearance: none;
+  background: linear-gradient(
+    90deg,
+    var(--amber) 0%,
+    var(--amber) var(--fill, 0%),
+    #e2e8f0 var(--fill, 0%),
+    #e2e8f0 100%
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+.dc-time-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--amber);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.2);
+}
+
+.dc-time-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--amber);
+}
+
+.dc-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dc-jump-input {
+  width: 92px;
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.dc-jump-input.invalid,
+.dc-param-input.invalid {
+  border-color: #dc2626;
+  background: #fef2f2;
+}
+
+.dc-notice {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--blue);
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+/* —— 参数控制 —— */
+.dc-params-card {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px 22px;
+  align-items: start;
+}
+
+.dc-params-card > .dc-card-head,
+.dc-params-card .dc-insight,
+.dc-duration {
+  grid-column: 1 / -1;
+}
+
+.dc-params-card > .dc-card-head {
+  margin-bottom: 0;
+}
+
+.dc-car-grid {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.dc-car-group {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: #fbfdff;
+}
+
+.dc-car-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.dc-car-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.dc-car-group-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.dc-param {
+  padding: 8px 0;
+  border-bottom: 1px solid #eef2f7;
+}
+
+.dc-param:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.dc-param-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.dc-param-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dc-param-symbol {
+  color: var(--muted);
+  font-weight: 500;
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.dc-param-applied {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.dc-param-applied strong {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dc-param-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dc-param input[type='range'] {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  appearance: none;
+  background: linear-gradient(
+    90deg,
+    var(--accent) 0%,
+    var(--accent) var(--fill),
+    #e2e8f0 var(--fill),
+    #e2e8f0 100%
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+.dc-param input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--accent);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.2);
+}
+
+.dc-param input[type='range']::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--accent);
+}
+
+.dc-param-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dc-param-input {
+  width: 110px;
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.dc-param-unit {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.dc-param-apply {
+  margin-left: auto;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #f8fafc;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: not-allowed;
+}
+
+.dc-param-apply.ready {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+  cursor: pointer;
+}
+
+.dc-param-bounds {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+.dc-param-error {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #dc2626;
+}
+
+.dc-duration {
+  border-top: 1px dashed var(--border);
+  padding-top: 10px;
+}
+
+.dc-insight {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #475569;
+}
+
+.dc-insight-title {
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.dc-insight p + p {
+  margin-top: 6px;
+}
+
+/* —— iPad 与小屏适配（沿用原模型断点） —— */
+@media (max-width: 1024px) {
+  .dc-app {
+    padding: 20px 16px 40px;
+  }
+  .dc-charts-grid {
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  }
+}
+
+@media (max-width: 820px) {
+  .dc-app h1 {
+    font-size: 24px;
+  }
+  .dc-stage-canvas {
+    height: 210px;
+  }
+  .dc-charts-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dc-readouts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .dc-car-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dc-preset-desc {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .dc-readouts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dc-controls {
+    gap: 8px;
+  }
+  .dc-btn.primary {
+    flex: 1 1 100%;
+  }
+  .dc-chart-canvas {
+    height: 195px;
+  }
+}
+
+/* —— 统一教学布局：观察区 → 三张图像 → 参数区 —— */
+/* 仅调整布局顺序与响应式尺寸，不改动组件逻辑与物理计算 */
+.dc-layout {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.dc-stage-card { order: 1; }
+.dc-charts-card { order: 2; }
+.dc-presets { order: 3; }
+.dc-params-card { order: 4; }
+.dc-prototype-banner { order: 5; }
+
+.dc-app {
+  padding: 16px 18px 40px;
+}
+
+.dc-topbar { margin-bottom: 10px; }
+.dc-presets { margin: 0; }
+.dc-prototype-banner { margin: 0; }
+
+.dc-card { padding: 12px 14px; }
+.dc-card-head { margin-bottom: 8px; }
+
+.dc-stage-canvas { height: 170px; }
+.dc-chart-canvas { height: 190px; }
+
+.dc-charts-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.dc-readouts {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.dc-readout { padding: 6px 9px; }
+.dc-readout strong { font-size: 18px; }
+.dc-controls { margin-top: 8px; }
+.dc-time-control { margin-top: 8px; padding-top: 8px; }
+.dc-params-card { padding: 14px 16px; }
+
+/* iPad 横屏与矮桌面窗口：压缩观察区高度，尽量同屏看到小车与三图 */
+@media (min-width: 900px) and (max-height: 860px) {
+  .dc-app { padding: 10px 14px 32px; }
+  .dc-topbar { margin-bottom: 8px; }
+  .dc-layout { gap: 10px; }
+  .dc-preset-btn { padding: 6px 9px; }
+  .dc-preset-desc { display: none; }
+  .dc-card { padding: 10px 12px; }
+  .dc-card-head { margin-bottom: 6px; }
+  .dc-stage-canvas { height: 130px; }
+  .dc-chart-canvas { height: 160px; }
+  .dc-charts-grid { gap: 8px; }
+  .dc-readouts { margin-top: 6px; gap: 6px; grid-template-columns: repeat(9, minmax(0, 1fr)); }
+  .dc-readout { padding: 4px 5px; }
+  .dc-readout strong { font-size: 14px; }
+  .dc-readout-label { font-size: 10px; }
+  .dc-event-text { font-size: 10px !important; }
+  .dc-controls { margin-top: 6px; }
+  .dc-time-control { margin-top: 6px; padding-top: 6px; }
+  .dc-params-card { padding: 12px 14px; }
+}
+
+/* iPad 竖屏：三图前两张并排、第三张全宽，保证坐标与刻度可读 */
+@media (max-width: 899px) {
+  .dc-charts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dc-charts-grid .dc-chart-canvas:last-child {
+    grid-column: 1 / -1;
+  }
+  .dc-readouts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .dc-charts-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dc-charts-grid .dc-chart-canvas:last-child {
+    grid-column: auto;
+  }
+}
