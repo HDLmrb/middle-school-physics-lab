@@ -58,7 +58,7 @@ function roundRect(
   ctx.closePath()
 }
 
-function drawCar(
+export function drawCar(
   ctx: CanvasRenderingContext2D,
   centerX: number,
   groundY: number,

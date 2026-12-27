@@ -1,7 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 import './App.css'
 import ParamField from './components/ParamField'
+import {
+  BRAKE_LIMITS,
+  brakeStateAt,
+  brakeViewRange,
+  buildBrakePlan,
+  DEFAULT_BRAKE_PARAMS,
+  kmhToMs,
+  msToKmh,
+  sampleBrakeSeries,
+  validateBrakeParams,
+  type BrakeParams,
+  type BrakePlan,
+} from './braking'
 import { drawMotionChart } from './draw/charts'
+import { drawBrakeStage } from './draw/brakingStage'
 import { drawStage } from './draw/stage'
 import {
   buildPlan,
@@ -29,6 +43,10 @@ import {
 import { approachRange, expandToContain, targetRange, type ViewRange } from './view'
 
 const STAGE_HALF_WIDTH_M = 1.2
+
+type Scenario = 'general' | 'braking'
+
+const BRAKE_PHASE_LABELS = ['反应阶段', '制动阶段', '停止阶段']
 
 function cloneParams(p: PiecewiseParams): PiecewiseParams {
   return { s0: p.s0, v0: p.v0, stages: p.stages.map((st) => ({ ...st })) }
@@ -58,8 +76,12 @@ function setText(el: HTMLElement | null, text: string) {
 
 export default function App() {
   const initialPlan = buildPlan(DEFAULT_PARAMS)
+  const initialBrakePlan = buildBrakePlan(DEFAULT_BRAKE_PARAMS)
+  const [scenario, setScenario] = useState<Scenario>('general')
   const [params, setParams] = useState<PiecewiseParams>(() => cloneParams(DEFAULT_PARAMS))
   const [plan, setPlan] = useState<MotionPlan>(initialPlan)
+  const [brakeParams, setBrakeParams] = useState<BrakeParams>({ ...DEFAULT_BRAKE_PARAMS })
+  const [brakePlan, setBrakePlan] = useState<BrakePlan>(initialBrakePlan)
   const [playing, setPlayingState] = useState(false)
   const [finished, setFinished] = useState(false)
   const [speed, setSpeedState] = useState(1)
@@ -69,9 +91,12 @@ export default function App() {
   const [jumpError, setJumpError] = useState<string | null>(null)
 
   // 高频状态放在 ref：动画、读数与三图共用同一时钟、同一物理预计算与同一采样序列
+  const scenarioRef = useRef<Scenario>('general')
   const simRef = useRef<Sim>(createSim(initialPlan.duration))
   const planRef = useRef<MotionPlan>(initialPlan)
   const seriesRef = useRef<MotionSeries>(sampleSeries(initialPlan))
+  const brakePlanRef = useRef<BrakePlan>(initialBrakePlan)
+  const brakeSeriesRef = useRef<MotionSeries>(sampleBrakeSeries(initialBrakePlan))
   const rangeRef = useRef<ViewRange>(targetRange(initialPlan))
   const targetRef = useRef<ViewRange>(targetRange(initialPlan))
 
@@ -86,6 +111,7 @@ export default function App() {
   const aTextRef = useRef<HTMLSpanElement>(null)
   const pathTextRef = useRef<HTMLSpanElement>(null)
   const stageTextRef = useRef<HTMLSpanElement>(null)
+  const brakeSpeedTextRef = useRef<HTMLSpanElement>(null)
   const tValueRef = useRef<HTMLSpanElement>(null)
   const tInputRef = useRef<HTMLInputElement>(null)
 
@@ -95,17 +121,25 @@ export default function App() {
 
     const renderFrame = () => {
       const sim = simRef.current
-      const currentPlan = planRef.current
-      const state = stateAt(currentPlan, sim.t)
+      const isBraking = scenarioRef.current === 'braking'
+      const activeBrakePlan = brakePlanRef.current
+      const activePlan = planRef.current
+      const state = isBraking
+        ? brakeStateAt(activeBrakePlan, sim.t)
+        : stateAt(activePlan, sim.t)
+      const duration = isBraking ? activeBrakePlan.duration : activePlan.duration
+      const series = isBraking ? brakeSeriesRef.current : seriesRef.current
 
-      let range = approachRange(rangeRef.current, targetRef.current)
-      range = expandToContain(range, state.s, STAGE_HALF_WIDTH_M)
+      let range = approachRange(rangeRef.current, isBraking ? brakeViewRange(activeBrakePlan) : targetRef.current)
+      if (!isBraking) range = expandToContain(range, state.s, STAGE_HALF_WIDTH_M)
       rangeRef.current = range
 
       const stage = prepareCanvas(stageCanvasRef.current)
-      if (stage) drawStage(stage.ctx, stage.width, stage.height, currentPlan, state, range)
+      if (stage) {
+        if (isBraking) drawBrakeStage(stage.ctx, stage.width, stage.height, activeBrakePlan, state, range)
+        else drawStage(stage.ctx, stage.width, stage.height, activePlan, state, range)
+      }
 
-      const series = seriesRef.current
       const sChart = prepareCanvas(sChartRef.current)
       if (sChart) drawMotionChart(sChart.ctx, sChart.width, sChart.height, series, state, 's')
       const vChart = prepareCanvas(vChartRef.current)
@@ -118,13 +152,21 @@ export default function App() {
       setText(vTextRef.current, state.v.toFixed(2))
       setText(aTextRef.current, state.a.toFixed(2))
       setText(pathTextRef.current, state.path.toFixed(2))
-      setText(stageTextRef.current, `阶段 ${state.stageIndex + 1} / ${currentPlan.stages.length}`)
+      setText(
+        stageTextRef.current,
+        isBraking
+          ? BRAKE_PHASE_LABELS[state.stageIndex] ?? '停止阶段'
+          : `阶段 ${state.stageIndex + 1} / ${activePlan.stages.length}`,
+      )
+      if (isBraking) {
+        setText(brakeSpeedTextRef.current, `${msToKmh(state.v).toFixed(1)} km/h`)
+      }
       setText(tValueRef.current, `${state.t.toFixed(2)} s`)
 
       const input = tInputRef.current
       if (input && Number(input.value) !== Number(state.t.toFixed(2))) {
         input.value = String(state.t)
-        input.style.setProperty('--fill', `${(state.t / currentPlan.duration) * 100}%`)
+        input.style.setProperty('--fill', `${(state.t / duration) * 100}%`)
       }
     }
 
@@ -173,6 +215,64 @@ export default function App() {
     return true
   }
 
+  /** 将显示范围重置为目标范围，避免切换场景或重算边界时残留旧视图 */
+  const setRangeForScenario = (next: Scenario, brakeOverride?: BrakePlan) => {
+    const target =
+      next === 'braking'
+        ? brakeViewRange(brakeOverride ?? brakePlanRef.current)
+        : targetRange(planRef.current)
+    targetRef.current = target
+    rangeRef.current = { ...target }
+  }
+
+  /** 统一应用汽车刹车参数：重算阶段边界并回到起点，三图与道路共用新计划 */
+  const applyBrakeParams = (next: BrakeParams, source: 'param' | 'reset'): boolean => {
+    const errors = validateBrakeParams(next)
+    if (errors.length > 0) {
+      setNotice(`参数未应用：${errors.join('；')}`)
+      return false
+    }
+    const nextPlan = buildBrakePlan(next)
+    const nextSeries = sampleBrakeSeries(nextPlan)
+    brakePlanRef.current = nextPlan
+    brakeSeriesRef.current = nextSeries
+    const sim = simRef.current
+    sim.duration = nextPlan.duration
+    sim.t = 0
+    setPlaying(sim, false)
+    setRangeForScenario('braking', nextPlan)
+    setBrakeParams({ ...nextPlan.params })
+    setBrakePlan(nextPlan)
+    setPlayingState(false)
+    setFinished(false)
+    setNotice(
+      source === 'reset'
+        ? '已重置汽车刹车默认参数'
+        : '参数已更新，实验回到起点（t = 0），点击播放开始',
+    )
+    return true
+  }
+
+  const handleScenario = (next: Scenario) => {
+    if (scenarioRef.current === next) return
+    scenarioRef.current = next
+    setScenario(next)
+    const sim = simRef.current
+    sim.duration = next === 'braking' ? brakePlanRef.current.duration : planRef.current.duration
+    sim.t = 0
+    setPlaying(sim, false)
+    setRangeForScenario(next)
+    setPlayingState(false)
+    setFinished(false)
+    setJumpText('')
+    setJumpError(null)
+    setNotice(null)
+  }
+
+  const changeBrake = (patch: Partial<BrakeParams>) => {
+    applyBrakeParams({ ...brakeParams, ...patch }, 'param')
+  }
+
   const handleToggle = () => {
     const sim = simRef.current
     if (!sim.playing && sim.t >= sim.duration) sim.t = 0
@@ -183,11 +283,15 @@ export default function App() {
   }
 
   const handleReset = () => {
-    setPresetId('default')
     setSpeedState(1)
     simRef.current.speed = 1
     setJumpText('')
     setJumpError(null)
+    if (scenarioRef.current === 'braking') {
+      applyBrakeParams(DEFAULT_BRAKE_PARAMS, 'reset')
+      return
+    }
+    setPresetId('default')
     applyParams(DEFAULT_PARAMS, 'reset')
   }
 
@@ -257,26 +361,38 @@ export default function App() {
     applyParams({ ...params, stages: next }, 'param')
   }
 
+  const isBraking = scenario === 'braking'
+  const activeDuration = isBraking ? brakePlan.duration : plan.duration
+
   return (
-    <div className="pa-app">
+    <div className={`pa-app ${isBraking ? 'is-braking' : ''}`}>
       <header className="pa-topbar">
         <div>
           <div className="pa-eyebrow">中学科学互动实验室 · 运动学</div>
           <h1 className="pa-title">分阶段变加速直线运动</h1>
         </div>
         <div className="pa-formula">
-          <span>v = vₖ + aₖ·τ</span>
-          <span>s = sₖ + vₖ·τ + ½·aₖ·τ²</span>
+          {isBraking ? (
+            <>
+              <span>v₀ = {brakePlan.params.v0Kmh} km/h = {kmhToMs(brakePlan.params.v0Kmh).toFixed(2)} m/s</span>
+              <span>tᵦ = v₀ / b · s = v₀·tᵣ + v₀² / (2b)</span>
+            </>
+          ) : (
+            <>
+              <span>v = vₖ + aₖ·τ</span>
+              <span>s = sₖ + vₖ·τ + ½·aₖ·τ²</span>
+            </>
+          )}
         </div>
       </header>
 
       <main className="pa-layout">
         <section className="pa-card pa-stage-card">
           <div className="pa-card-head">
-            <h2 className="pa-card-title">运动轨道</h2>
+            <h2 className="pa-card-title">{isBraking ? '道路与汽车运动' : '运动轨道'}</h2>
             <div className="pa-head-meta">
               <span className="pa-badge" ref={stageTextRef}>
-                阶段 1 / {plan.stages.length}
+                {isBraking ? '反应阶段' : `阶段 1 / ${plan.stages.length}`}
               </span>
               <span className="pa-badge">
                 {playing ? '播放中' : finished ? '已到达终点' : '已暂停'}
@@ -284,7 +400,11 @@ export default function App() {
             </div>
           </div>
 
-          <canvas ref={stageCanvasRef} className="pa-stage-canvas" aria-label="小车运动动画" />
+          <canvas
+            ref={stageCanvasRef}
+            className="pa-stage-canvas"
+            aria-label={isBraking ? '汽车刹车道路动画' : '小车运动动画'}
+          />
 
           <div className="pa-readouts" aria-live="off">
             <div className="pa-readout">
@@ -363,7 +483,7 @@ export default function App() {
           <div className="pa-time-control">
             <label className="pa-time-label" htmlFor="pa-time-slider">
               当前时刻 <strong ref={tValueRef}>0.00 s</strong>
-              <span className="pa-time-total"> / {plan.duration.toFixed(2)} s</span>
+              <span className="pa-time-total"> / {activeDuration.toFixed(2)} s</span>
             </label>
             <input
               id="pa-time-slider"
@@ -371,7 +491,7 @@ export default function App() {
               className="pa-time-slider"
               type="range"
               min={0}
-              max={plan.duration}
+              max={activeDuration}
               step={0.05}
               defaultValue={0}
               onChange={(e) => {
@@ -388,7 +508,7 @@ export default function App() {
                 className={`pa-jump-input ${jumpError ? 'invalid' : ''}`}
                 type="text"
                 inputMode="decimal"
-                placeholder={`0 ~ ${plan.duration.toFixed(2)}`}
+                placeholder={`0 ~ ${activeDuration.toFixed(2)}`}
                 value={jumpText}
                 onChange={(e) => {
                   setJumpText(e.target.value)
@@ -416,10 +536,97 @@ export default function App() {
 
         <aside className="pa-card pa-params-card">
           <div className="pa-card-head">
-            <h2 className="pa-card-title">实验参数</h2>
-            <span className="pa-card-sub">总时长 {plan.duration.toFixed(2)} s</span>
+            <h2 className="pa-card-title">{isBraking ? '汽车刹车参数' : '实验参数'}</h2>
+            <span className="pa-card-sub">总时长 {activeDuration.toFixed(2)} s</span>
           </div>
 
+          {isBraking ? (
+            <>
+              <div className="pa-brake-summary" aria-label="汽车刹车计算结果">
+                <div className="pa-brake-summary-item">
+                  <span>当前速度</span>
+                  <strong>
+                    <span ref={brakeSpeedTextRef}>{brakePlan.params.v0Kmh.toFixed(1)}</span>{' '}
+                    <small>km/h</small>
+                  </strong>
+                </div>
+                <div className="pa-brake-summary-item">
+                  <span>反应距离</span>
+                  <strong>
+                    {brakePlan.sr.toFixed(2)} <small>m</small>
+                  </strong>
+                </div>
+                <div className="pa-brake-summary-item">
+                  <span>制动时间 tᵦ</span>
+                  <strong>
+                    {brakePlan.tb.toFixed(2)} <small>s</small>
+                  </strong>
+                </div>
+                <div className="pa-brake-summary-item">
+                  <span>制动距离 sᵦ</span>
+                  <strong>
+                    {brakePlan.sb.toFixed(2)} <small>m</small>
+                  </strong>
+                </div>
+                <div className="pa-brake-summary-item">
+                  <span>总停车时间</span>
+                  <strong>
+                    {brakePlan.tStop.toFixed(2)} <small>s</small>
+                  </strong>
+                </div>
+                <div className="pa-brake-summary-item accent">
+                  <span>总停车距离</span>
+                  <strong>
+                    {brakePlan.sStop.toFixed(2)} <small>m</small>
+                  </strong>
+                </div>
+              </div>
+
+              <ParamField
+                fieldId="pa-brake-input-v0"
+                label="初速度"
+                symbol="v₀"
+                unit="km/h"
+                applied={brakeParams.v0Kmh}
+                min={BRAKE_LIMITS.v0Kmh.min}
+                max={BRAKE_LIMITS.v0Kmh.max}
+                step={BRAKE_LIMITS.v0Kmh.step}
+                decimals={0}
+                accent="var(--blue)"
+                onApply={(value) => changeBrake({ v0Kmh: value })}
+              />
+              <ParamField
+                fieldId="pa-brake-input-tr"
+                label="驾驶员反应时间"
+                symbol="tᵣ"
+                unit="s"
+                applied={brakeParams.tr}
+                min={BRAKE_LIMITS.tr.min}
+                max={BRAKE_LIMITS.tr.max}
+                step={BRAKE_LIMITS.tr.step}
+                decimals={1}
+                accent="var(--amber)"
+                onApply={(value) => changeBrake({ tr: value })}
+              />
+              <ParamField
+                fieldId="pa-brake-input-b"
+                label="制动加速度大小"
+                symbol="b"
+                unit="m/s²"
+                applied={brakeParams.b}
+                min={BRAKE_LIMITS.b.min}
+                max={BRAKE_LIMITS.b.max}
+                step={BRAKE_LIMITS.b.step}
+                decimals={1}
+                accent="var(--green)"
+                onApply={(value) => changeBrake({ b: value })}
+              />
+              <p className="pa-brake-hint">
+                b 为制动加速度大小，实际制动加速度 a = −b；停车后保留 {brakePlan.hold} s 静止观察。
+              </p>
+            </>
+          ) : (
+            <>
           <ParamField
             fieldId="pa-input-s0"
             label="初始位置"
@@ -509,6 +716,8 @@ export default function App() {
               )
             })}
           </div>
+            </>
+          )}
         </aside>
 
         <section className="pa-card pa-charts-card">
@@ -523,6 +732,25 @@ export default function App() {
           </div>
         </section>
 
+        <div className="pa-scenarios" role="group" aria-label="运动情景">
+          <span className="pa-presets-title">情景切换</span>
+          <button
+            type="button"
+            className={`pa-scenario-btn ${!isBraking ? 'active' : ''}`}
+            onClick={() => handleScenario('general')}
+          >
+            通用分阶段运动
+          </button>
+          <button
+            type="button"
+            className={`pa-scenario-btn ${isBraking ? 'active' : ''}`}
+            onClick={() => handleScenario('braking')}
+          >
+            汽车刹车
+          </button>
+        </div>
+
+        {!isBraking && (
         <div className="pa-presets" role="group" aria-label="典型实验预设">
           <span className="pa-presets-title">典型实验</span>
           {PRESETS.map((preset) => (
@@ -538,6 +766,7 @@ export default function App() {
             </button>
           ))}
         </div>
+        )}
       </main>
     </div>
   )

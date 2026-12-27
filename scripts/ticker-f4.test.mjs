@@ -44,8 +44,9 @@ const MODULE_DIR = 'src/modules/inquiry/ticker-timer/'
 /**
  * F3 冻结的最终 SHA256 基线（F4 开发前逐文件核对一致）。
  * 实际测试开放阶段仅等价更新 TickerLabWorkspace.tsx、KnowledgeMapWorkspace.tsx
- * 与两个旧运动学模型 App.tsx 的哈希（解除阶段四门禁、统一观察区→三图→参数区布局，
- * 均为布局/入口调整，不改物理核心与操作顺序），其余 24 项零变化。
+ * 与两个旧运动学模型 App.tsx 的哈希（解除阶段四门禁、统一观察区→三图→参数区布局、
+ * 分阶段模型新增汽车刹车情景切换，均为布局/入口/情景 UI 调整，不改物理核心与操作顺序），
+ * 其余 24 项零变化。
  */
 const FROZEN_SHA256 = {
   'src/app/PlatformApp.tsx': '6c04f07ecdcf33737b377b4d503f6068cb054db7f73628279186c7d27b1ebd43',
@@ -73,7 +74,7 @@ const FROZEN_SHA256 = {
   'src/modules/kinematics/uniform-acceleration/App.tsx': '07f0a070836a2929fd4ecd522e1a8622c9c20cb00daefac3a39b9ce2754268c3',
   'src/modules/kinematics/uniform-acceleration/physics.ts': '07b6752d28b564b53d9c8b33ab3b8f91b0141765f7ca595d9a033202c522b035',
   'src/modules/kinematics/uniform-acceleration/view.ts': 'b3d60593d15c02abc711dad0e1402dc27f4d5624effa4b65919c7e58255183ac',
-  'src/modules/kinematics/piecewise-acceleration/App.tsx': 'b6b937dc09703d43d8731c68322be338998be58d1358b53ad5e9de333fa326ed',
+  'src/modules/kinematics/piecewise-acceleration/App.tsx': '34b7246cab5171745dd1ccaa3654765dc06c065246c7f42894bbc1ba27495111',
   'src/modules/kinematics/piecewise-acceleration/physics.ts': 'fe1d91f43885d9e33c048d976c459b0c4982586a7dc687ab0399fddc05ba13a1',
   'src/modules/kinematics/piecewise-acceleration/view.ts': '972e071d01456fe08dbc2f7cab87b6438b171c890c113c52dd1aa6752d48d70f',
 }
