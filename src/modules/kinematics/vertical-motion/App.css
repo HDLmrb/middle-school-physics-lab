@@ -1,0 +1,575 @@
+.vm-app {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 12px 16px 40px;
+}
+
+.vm-topbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.vm-eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--blue);
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.vm-app h1 {
+  font-size: 26px;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.vm-formula {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.vm-formula span {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+  color: #334155;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 5px 9px;
+}
+
+/* —— 竖直运动专用布局：左窄高观察区 + 右三图纵排 + 下方控制与参数区 —— */
+.vm-layout {
+  --vm-obs-h: 300px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'stage'
+    'charts'
+    'control'
+    'scenarios'
+    'params';
+  gap: 10px;
+  align-items: start;
+}
+
+.vm-layout > .vm-stage-card { grid-area: stage; }
+.vm-layout > .vm-charts-card { grid-area: charts; }
+.vm-layout > .vm-control-card { grid-area: control; }
+.vm-layout > .vm-scenarios { grid-area: scenarios; }
+.vm-layout > .vm-params-card { grid-area: params; }
+
+.vm-stage-card,
+.vm-charts-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.vm-stage-card .vm-card-head,
+.vm-charts-card .vm-card-head {
+  flex: none;
+}
+
+.vm-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 14px;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.05);
+}
+
+.vm-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.vm-card-head h2 {
+  font-size: 15px;
+  margin: 0;
+  font-weight: 700;
+}
+
+.vm-card-sub,
+.vm-chart-legend {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.vm-head-meta {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.vm-badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--green);
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+
+.vm-badge.accent {
+  color: var(--blue);
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.vm-stage-canvas {
+  display: block;
+  width: 100%;
+  height: var(--vm-obs-h);
+  min-height: 0;
+}
+
+.vm-charts-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  height: auto;
+}
+
+.vm-chart-canvas {
+  display: block;
+  width: 100%;
+  height: 140px;
+  min-height: 0;
+}
+
+/* —— 实时读数 —— */
+.vm-readouts {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.vm-readout {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 9px;
+}
+
+.vm-readout-label {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 2px;
+  white-space: nowrap;
+}
+
+.vm-readout strong {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.vm-readout .vm-dir-text {
+  font-size: 14px;
+}
+
+.vm-readout small {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.vm-readout.accent-blue strong { color: var(--blue); }
+.vm-readout.accent-amber strong { color: var(--amber); }
+.vm-readout.accent-green strong { color: var(--green); }
+
+/* —— 控制 —— */
+.vm-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.vm-btn {
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text);
+  border-radius: 10px;
+  padding: 7px 12px;
+  min-height: 40px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.vm-btn:hover { background: #f1f5f9; }
+.vm-btn:active { transform: translateY(1px); }
+
+.vm-btn.primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+  min-width: 104px;
+}
+
+.vm-btn.primary:hover { background: #1d4ed8; }
+.vm-btn.small { min-height: 40px; padding: 6px 12px; }
+
+.vm-step-group,
+.vm-speed-group {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.vm-btn.step {
+  border: none;
+  border-radius: 0;
+  padding: 7px 10px;
+  font-size: 12px;
+}
+
+.vm-btn.step + .vm-btn.step { border-left: 1px solid var(--border); }
+
+.vm-speed-btn {
+  border: none;
+  background: #fff;
+  padding: 7px 12px;
+  min-height: 40px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.vm-speed-btn + .vm-speed-btn { border-left: 1px solid var(--border); }
+.vm-speed-btn.active { background: #eff6ff; color: var(--blue); }
+
+.vm-time-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+
+.vm-time-label {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.vm-time-label strong {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.vm-time-slider,
+.vm-param input[type='range'] {
+  flex: 1 1 200px;
+  min-width: 140px;
+  height: 6px;
+  border-radius: 999px;
+  appearance: none;
+  background: linear-gradient(
+    90deg,
+    var(--accent, var(--amber)) 0%,
+    var(--accent, var(--amber)) var(--fill, 0%),
+    #e2e8f0 var(--fill, 0%),
+    #e2e8f0 100%
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+.vm-time-slider::-webkit-slider-thumb,
+.vm-param input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--accent, var(--amber));
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.2);
+}
+
+.vm-time-slider::-moz-range-thumb,
+.vm-param input[type='range']::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--accent, var(--amber));
+}
+
+.vm-param input[type='range']:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.vm-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.vm-jump-input,
+.vm-param-input {
+  width: 86px;
+  min-height: 40px;
+  padding: 5px 8px;
+  font-size: 15px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.vm-jump-input.invalid,
+.vm-param-input.invalid {
+  border-color: #dc2626;
+  background: #fef2f2;
+}
+
+.vm-notice {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--blue);
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+/* —— 情景条 —— */
+.vm-scenarios {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vm-scenarios-title {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  padding-right: 4px;
+}
+
+.vm-scenario-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 10px;
+  padding: 7px 12px;
+  min-height: 42px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.vm-scenario-btn:hover { background: #f8fafc; }
+.vm-scenario-btn.active {
+  border-color: var(--blue);
+  background: #eff6ff;
+}
+
+.vm-scenario-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.vm-scenario-desc {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* —— 参数区与关键数据 —— */
+.vm-params-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px 20px;
+  align-items: start;
+}
+
+.vm-param-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.vm-param-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.vm-param-symbol {
+  color: var(--muted);
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.vm-param-applied {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.vm-param-applied strong {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.vm-param-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vm-param-row input[type='range'] {
+  width: 100%;
+  flex: none;
+}
+
+.vm-param-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vm-param-unit {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.vm-param-bounds {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.vm-param-error {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #dc2626;
+}
+
+.vm-key-data {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.vm-key-item {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.vm-key-item span {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+
+.vm-key-item strong {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.vm-key-item small {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.vm-key-item.accent strong {
+  color: var(--amber);
+}
+
+.vm-knowledge {
+  margin-top: 12px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #475569;
+}
+
+.vm-knowledge-title {
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.vm-knowledge p + p { margin-top: 4px; }
+
+/* —— 响应式：iPad 横屏（左观察右三图） / iPad 竖屏与手机（上下排列） —— */
+@media (min-width: 900px) {
+  .vm-layout {
+    --vm-obs-h: clamp(380px, calc(100vh - 250px), 520px);
+    grid-template-columns: minmax(240px, 0.72fr) minmax(0, 1.28fr);
+    grid-template-areas:
+      'stage charts'
+      'control control'
+      'scenarios scenarios'
+      'params params';
+  }
+  .vm-charts-grid { height: var(--vm-obs-h); }
+  .vm-chart-canvas { height: 100%; }
+}
+
+@media (min-width: 900px) and (max-height: 860px) {
+  .vm-app { padding: 8px 14px 28px; }
+  .vm-topbar { margin-bottom: 6px; }
+  .vm-layout { gap: 8px; }
+  .vm-readouts { margin-top: 0; gap: 6px; }
+  .vm-readout { padding: 4px 7px; }
+  .vm-readout strong { font-size: 15px; }
+  .vm-controls { margin-top: 6px; }
+  .vm-time-control { margin-top: 6px; padding-top: 6px; }
+}
+
+@media (max-width: 899px) {
+  .vm-stage-canvas { height: 300px; }
+  .vm-readouts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .vm-scenario-desc { display: none; }
+}
+
+@media (max-width: 560px) {
+  .vm-stage-canvas { height: 260px; }
+  .vm-chart-canvas { height: 130px; }
+  .vm-readouts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vm-btn.primary { flex: 1 1 100%; }
+}

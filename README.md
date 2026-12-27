@@ -4,7 +4,7 @@
 
 一个面向中学生的**浏览器端科学交互实验平台**。通过可调参数、实时动画、实时读数与联动图像，帮助学生直观理解科学规律。
 
-**当前版本：3.0.0**（平台化实现已完成，待最终验收后创建 `v3.0.0` 标签；稳定的上一正式版本为 `v2.0.0`）
+**当前版本：V3.4.0**（正式标签 `v3.4.0`；平台与全部已接入模块保持开放，可继续交互与测试）
 
 仓库地址：https://github.com/HDLmrb/middle-school-physics-lab （公开，默认分支 `main`；仓库名为历史名称，平台定位已扩展为中学科学互动实验室）
 
@@ -27,13 +27,17 @@
 ```
 平台（中学科学互动实验室 / Interactive Science Lab）
 ├── 物理 Physics（available，首期建设）
-│   ├── 运动学 kinematics（available）→ 匀变速直线运动 uniform-acceleration（available，v2.0.0）
+│   ├── 运动学 kinematics（available）
+│   │   ├── 匀变速直线运动 uniform-acceleration（available，v2.0.0）
+│   │   ├── 分阶段变加速直线运动 piecewise-acceleration（available，v1.0.0，含汽车刹车情景）
+│   │   ├── 双车追及与相遇 dual-car-chase（available，v1.0.0）
+│   │   └── 竖直运动 vertical-motion（available，v1.0.0）
 │   ├── 力学 mechanics（planned）
 │   ├── 电学 electricity（planned）
 │   ├── 电磁学 electromagnetism（planned）
 │   ├── 光学 optics（planned）
 │   ├── 热学与热力学 thermal（planned）
-│   └── 实验探究 inquiry（planned）
+│   └── 实验探究 inquiry（available）→ 打点计时器实验 ticker-timer（testing，v1.0.0）
 ├── 化学 Chemistry（planned）
 ├── 生物 Biology（planned）
 ├── 地理 Geography（planned）
@@ -57,12 +61,18 @@
 | `/physics` | 物理学科页（七大分类及状态） |
 | `/kinematics` | 运动学分类页（模块列表） |
 | `/kinematics/uniform-acceleration` | 匀变速直线运动模块 |
+| `/kinematics/piecewise-acceleration` | 分阶段变加速直线运动模块（含汽车刹车情景） |
+| `/kinematics/dual-car-chase` | 双车追及与相遇模块 |
+| `/kinematics/vertical-motion` | 竖直运动模块 |
+| `/inquiry/ticker-timer` | 打点计时器实验模块（测试中，入口开放） |
 | `/chemistry` 等 | 未开放学科说明页 |
 | 其他 | 404 页面 |
 
 因此未来化学模块可采用 `/chemistry/molecular-structure`、生物模块可采用 `/biology/cell-structure`。部署服务需支持 SPA History API fallback（见 [docs/DEPLOYMENT_GUIDE.md](./docs/DEPLOYMENT_GUIDE.md)）。
 
-## 已开放模块：匀变速直线运动（v2.0.0）
+## 已开放模块
+
+### 匀变速直线运动（v2.0.0）
 
 | 功能 | 说明 |
 |---|---|
@@ -77,6 +87,16 @@
 | iPad 适配 | 横屏 / 竖屏均无横向溢出；控件最小高度 44 px；输入框字号 16 px；不依赖鼠标悬停 |
 
 核心原则：**动画、数值、标尺和图像使用同一套物理计算数据**，不允许各自独立计算。
+
+### 其他已开放运动学模块
+
+| 模块 | 版本 | 主要内容 |
+|---|---|---|
+| 分阶段变加速直线运动 | v1.0.0 | 三段恒加速度通用情景与「汽车刹车」情景（反应距离、制动距离、停车时间与总距离），三图联动 |
+| 双车追及与相遇 | v1.0.0 | 两车独立初速度/加速度、追及与相遇关键时刻、临界接触与持续重合，三图联动 |
+| 竖直运动 | v1.0.0 | 自由落体、竖直上抛、竖直下抛统一向上为正模型；观察区与 s-t / v-t / a-t 三图同步，展示最高点与落地时刻；iPad 横屏/竖屏与桌面响应式布局已通过实际体验测试 |
+
+所有已接入模块均保持开放，不因正式归档锁定参数调节、播放动画或查看图像。打点计时器实验（`inquiry / ticker-timer`）维持 `testing`，入口与实际操作同样开放。
 
 尚未实现的具体实验模块见 [docs/PRODUCT_ROADMAP.md](./docs/PRODUCT_ROADMAP.md)。
 
@@ -161,12 +181,12 @@ pnpm preview                     # 预览生产构建（支持 SPA fallback）
 | [docs/ACCEPTANCE_TESTS.md](./docs/ACCEPTANCE_TESTS.md) | 实际执行的测试与结果（含未测试项） |
 | [docs/DEPLOYMENT_GUIDE.md](./docs/DEPLOYMENT_GUIDE.md) | 构建、部署、SPA fallback、回滚 |
 
-## 验收状态
+## 验收状态（V3.4.0）
 
-- V2.0 模型全量回归：**32 / 32 通过**（真实 Chromium；V3 平台化后在新路径下重跑仍 32 / 32）。
-- 注册中心自动化测试：**30 / 30 通过**；平台冒烟：**21 / 21 通过**；新增学科接入能力（testing / available）各 **15 / 15 通过**；校验拦截 **8 / 8 通过**。
-- 模块 DOM 哈希与改造前完全一致，三视口像素差异 ≤ 48、最大通道差值 1/255（视觉等价）。
-- 明细见 [docs/ACCEPTANCE_TESTS.md](./docs/ACCEPTANCE_TESTS.md)。
+- 仓库全量自动化测试：**345 / 345 通过**（20 个测试脚本，含竖直运动 14 项、汽车刹车 15 项、双车与打点计时器各专项）；`check:registry`、`tsc -b`、`vite build` 通过；lint 0 error、1 条既有警告。
+- 浏览器回归（线上生产地址，Chromium 模拟视口）：**61 / 61 通过**；WebKit 27.2 模拟视口：**22 / 22 通过**。
+- 真实设备体验：用户已在 iPad 上完成竖直运动模块实际体验测试，确认未发现问题；其他模块的完整真机验收尚未逐项完成，模拟视口结果不替代真机硬件验收。
+- 明细见 [docs/ACCEPTANCE_TESTS.md](./docs/ACCEPTANCE_TESTS.md) 与 [CHANGELOG.md](./CHANGELOG.md)。
 
 ## 许可
 

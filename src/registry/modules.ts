@@ -43,6 +43,17 @@ export const MODULES: ModuleMeta[] = [
     loader: () => import('../modules/kinematics/dual-car-chase/App'),
   },
   {
+    id: 'vertical-motion',
+    categoryId: 'kinematics',
+    title: '竖直运动',
+    description:
+      '统一竖直运动模型：自由落体、竖直上抛与竖直下抛，观察小球运动及速度、加速度方向，联动 s-t、v-t、a-t 三张图像，计算最高点与落地时刻。',
+    type: 'simulation',
+    status: 'available',
+    version: '1.0.0',
+    loader: () => import('../modules/kinematics/vertical-motion/App'),
+  },
+  {
     id: 'ticker-timer',
     categoryId: 'inquiry',
     title: '打点计时器实验',
