@@ -11,7 +11,7 @@
  *  - draw/chartModel.ts：仅在参数变更时构建三图采样、纵轴范围与关键事件
  *  - jumpDraft.ts：数字跳转输入草稿，与 sim.t 分离，不在每帧覆盖用户输入
  *
- * 模块仍维持 testing，真实 iPad 硬件验收（阶段 E）尚未执行。
+ * 模块已正式发布为可用版本 1.0.0，可正常进入、操作与持续测试。
  */
 
 import { useEffect, useRef, useState } from 'react'
@@ -561,8 +561,8 @@ export default function App() {
         </div>
 
         <div className="dc-prototype-banner" role="note">
-          <strong>阶段 E 最终联调</strong> · 运动轨道、实时读数、追及 / 相遇事件与 x-t / v-t / a-t 三图均来自同一组真实参数与统一时钟；
-          模块处于 testing，真实设备验收尚未执行。
+          <strong>正式版 1.0.0</strong> · 运动轨道、实时读数、追及 / 相遇事件与 x-t / v-t / a-t 三图均来自同一组真实参数与统一时钟；
+          模块保持开放，可正常进入、操作与持续测试。
         </div>
       </main>
     </div>

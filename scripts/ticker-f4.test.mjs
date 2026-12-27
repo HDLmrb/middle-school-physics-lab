@@ -170,7 +170,7 @@ test('F4-06 旧运动学模块注册与路由不受影响', () => {
     ['uniform-acceleration', 'piecewise-acceleration', 'dual-car-chase'],
   )
   for (const m of kinematics) {
-    assert.equal(m.status, m.id === 'dual-car-chase' ? 'testing' : 'available')
+    assert.equal(m.status, 'available')
     assert.equal(m.categoryId, 'kinematics')
     assert.equal(R.getDisciplineOfModule('kinematics', m.id).id, 'physics')
     assert.equal(R.getModulePath(m), `/kinematics/${m.id}`)
