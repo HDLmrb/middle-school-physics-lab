@@ -3,7 +3,7 @@ import { useDocumentTitle } from '../core/hooks/useDocumentTitle'
 import { PLATFORM_ENGLISH, PLATFORM_TITLE } from '../core/labels'
 import { getCategories, getDisciplines } from '../registry'
 
-/** 平台主页：学科列表，完全由注册数据生成 */
+/** 平台主页：只负责学科选择，完全由注册数据生成 */
 export default function HomePage() {
   useDocumentTitle(`${PLATFORM_TITLE} · ${PLATFORM_ENGLISH}`)
   const disciplines = getDisciplines()

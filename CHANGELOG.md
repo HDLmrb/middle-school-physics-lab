@@ -16,8 +16,29 @@
 | 3.4.0 | `v3.4.0` | `git rev-parse v3.4.0`（本版本归档提交） | 2026-12-27 |
 | 3.5.0 | `v3.5.0` | `5132ea5`（小船渡河模型正式归档） | 2026-12-27 |
 | 3.6.0 | `v3.6.0` | `git rev-parse v3.6.0`（本版本归档提交） | 2026-12-27 |
+| 4.0.0 | `v4.0.0` | `git rev-parse v4.0.0`（本版本归档提交） | 2026-12-30 |
 
 > **标签命名说明（历史遗留）**：仓库中另有一个标签 `v1.0-stable`，它是在 V2.0 开发前为备份稳定版本而创建的，实际指向 `8668c2b`（即 **v1.1.0** 内容，已包含连续动画修复），并非 v1.0.0。为避免混淆，本项目正式版本标签为 `v1.0.0` / `v1.1.0` / `v2.0.0`；`v1.0-stable` 保留作为历史备份标记，不再使用。
+
+---
+
+## [4.0.0] - 2026-12-30（教材导航体系、物理学科层级修正与三维技术基础正式归档）
+
+平台版本 V4.0.0。本次将此前工作区保留的三维技术基础与测试模型、教材知识体系与教材学习入口、以及 V1.1/V1.2 导航层级调整全部正式纳入版本。**未开发新模型，未改变任何已有模型的物理核心、教学交互、ID、路由、版本或 available/testing 状态；不创建 GitHub Release，不进行正式生产部署。**
+
+### 变更
+
+- **教材知识体系（独立视图）**：新增 `src/textbook/`（`types.ts`、`data.ts`、`mappings.ts`、`validate.ts`、`index.ts`），按《平台知识体系与模型组织规范 V1.0》§2–§3 登记 2019 年人教版高中物理 **1 版本、6 册、27 章、96 项 K/E 主题**（已核 36、已核·非独立节 2、已核·待教参 1、待核 57），保留全部核实状态与非独立节备注；与 `src/registry/` 三层注册完全分离，不新增平台注册层，不改 `validateRegistry`。
+- **多对多映射**：现有 8 个模块全部纳入教材映射。6 个 `available` 运动学模型作为正式入口；`ticker-timer`（E1-01 S1 完整支持、E1-04 S2 部分支持）独立归为实验专题（测试中）；`charged-particle-3d`（S2-02 部分支持、S2-03 最小验证级）为测试中互动模型，均不计入正式可用模型统计。
+- **学生端双入口与层级修正（V1.0→V1.1→V1.2 最终态）**：`/` 首页只负责学科选择；`/physics` 物理学科内部以「按教材学习 · 主要入口」六册大卡片为主体，分隔线下为「按知识领域学习 · 次要入口」原有七大分类；`/textbooks?volume=<id>` 册次直达该册去重模型卡片，不展示章节与知识主题目录；`ModulePage.tsx` 通过安全站内 `location.state` 显示教材返回上下文，领域来源与直接访问沿用原面包屑。`TopLevelPage.tsx` 接入保留路径 `/textbooks`，`PlatformApp.tsx`、`PlatformLayout.tsx`、`Breadcrumbs.tsx` 与 28 项冻结文件未改。
+- **三维技术基础与测试模型（此前工作区保留成果正式入库）**：`src/core/three/`（Scene3D、Stage、OrbitControl、primitives、resource-tracker、types）、`src/modules/electromagnetism/charged-particle-3d/`（Three.js 0.188.0，`F=q(v×B)`）、`src/registry/modules.ts` 新增 `charged-particle-3d`（`testing / 0.1.0`）、`src/registry/categories.ts` 电磁学分类 `planned→testing`、`package.json` / `pnpm-lock.yaml` 新增 `three@0.188.0` 与 `@types/three@0.188.0`；同步测试断言 7→8 模块。
+- **文档与证据**：新增规范、覆盖审查、教材导航 V1.0/V1.1 实施、V1.2 层级修正与本次正式归档报告，以及 `docs/screenshots/` 页面截图；同步更新 `README.md`、`CHANGELOG.md`、`DEVELOPMENT_STATUS.md`。
+
+### 验收
+
+- 全量自动化测试 **519 / 519 通过**（31 个测试脚本，含教材 22 项、三维基础与三维模型、打点计时器、全部运动学模型、28 项冻结 SHA256）；`check:registry`、TypeScript（`tsconfig.app.json` / `tsconfig.node.json`）、生产构建通过；`oxlint` 0 error、1 条既有历史警告（`PresetBar.tsx:10`）。
+- 正式入口浏览器回归：Chromium 与 WebKit 各 **14 条路径 × 2 种 iPad 视口 + 教材主链路**全通过，无横向溢出与页面错误；真机 iPad Safari 仍需用户实机验收，模拟视口结果不替代真机验收。
+- 开放状态：运动学 6 个模块 `available`；打点计时器实验 `testing / 1.0.0` 与带电粒子三维运动 `testing / 0.1.0` 入口开放并明确标注「测试中」。
 
 ---
 

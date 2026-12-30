@@ -4,7 +4,7 @@
 
 一个面向中学生的**浏览器端科学交互实验平台**。通过可调参数、实时动画、实时读数与联动图像，帮助学生直观理解科学规律。
 
-**当前版本：V3.6.0**（正式标签 `v3.6.0`；平台与全部已接入模块保持开放，可继续交互与测试）
+**当前版本：V4.0.0**（正式标签 `v4.0.0`；平台与全部已接入模块保持开放，可继续交互与测试）
 
 仓库地址：https://github.com/HDLmrb/middle-school-physics-lab （公开，默认分支 `main`；仓库名为历史名称，平台定位已扩展为中学科学互动实验室）
 
@@ -36,7 +36,8 @@
 │   │   └── 抛体运动模型 projectile-motion（available，v1.0.0）
 │   ├── 力学 mechanics（planned）
 │   ├── 电学 electricity（planned）
-│   ├── 电磁学 electromagnetism（planned）
+│   ├── 电磁学 electromagnetism（testing）
+│   │   └── 匀强磁场中的带电粒子三维运动（测试版） charged-particle-3d（testing，v0.1.0）
 │   ├── 光学 optics（planned）
 │   ├── 热学与热力学 thermal（planned）
 │   └── 实验探究 inquiry（available）→ 打点计时器实验 ticker-timer（testing，v1.0.0）
@@ -53,6 +54,17 @@
 - 主页、学科页、分类页、模块页与面包屑**全部由注册数据生成**，不在页面组件中硬编码学科与分类。
 - 新增学科、分类或模块只需追加对应注册项与模块代码，无需修改其他学科的注册数据、模块代码或平台页面主体。详见 [docs/REGISTRY_GUIDE.md](./docs/REGISTRY_GUIDE.md)。
 
+## 并行的两套学习入口（V4.0.0）
+
+平台在三层注册之外新增独立的**教材知识视图** `src/textbook/`，与 `src/registry/` 完全分离：
+
+- 第一层 `/`：只负责学科选择，教材不与学生物化等学科并列。
+- 第二层 `/physics`：物理学科内部以**按教材学习（主要入口）**为主体，六册 2019 年人教版高中物理教材大卡片；分隔线下方为**按知识领域学习（次要入口）**，保留原有七大分类。
+- 第三层 `/textbooks?volume=<id>`：册次直达该册去重模型卡片，不再逐级展示章节与知识主题目录；`/<categoryId>` 保持原有领域模型列表。
+- 第四层：点击模型卡片进入原有模型页面；从教材进入时显示「← 返回必修第 X 册模型列表」，从知识领域进入时沿用原面包屑。
+
+教材目录登记 **1 个版本、6 册、27 章、96 项 K/E 主题**（已核 36、已核·非独立节 2、已核·待教参 1、待核 57），以多对多映射关联现有 8 个模块，不复制模型、不新增平台注册层级、不修改教材既定概念关系。详见 [docs/中学科学互动实验室平台知识体系与模型组织规范 V1.0.md](./docs/中学科学互动实验室平台知识体系与模型组织规范 V1.0.md)。
+
 ## 路由规则
 
 采用两级模块路径，URL 不含学科前缀，学科归属由注册层级决定：
@@ -60,13 +72,16 @@
 | 路径 | 页面 |
 |---|---|
 | `/` | 主页（五个学科及状态） |
-| `/physics` | 物理学科页（七大分类及状态） |
+| `/physics` | 物理学科页（六册教材主入口 + 七大分类次入口） |
+| `/textbooks` | 按教材学习（六册目录） |
+| `/textbooks?volume=b1` | 必修第一册已有模型卡片列表（b1～b3、s1～s3 同理） |
 | `/kinematics` | 运动学分类页（模块列表） |
 | `/kinematics/uniform-acceleration` | 匀变速直线运动模块 |
 | `/kinematics/piecewise-acceleration` | 分阶段变加速直线运动模块（含汽车刹车情景） |
 | `/kinematics/dual-car-chase` | 双车追及与相遇模块 |
 | `/kinematics/vertical-motion` | 竖直运动模块 |
 | `/inquiry/ticker-timer` | 打点计时器实验模块（测试中，入口开放） |
+| `/electromagnetism/charged-particle-3d` | 匀强磁场中的带电粒子三维运动（测试中，入口开放） |
 | `/chemistry` 等 | 未开放学科说明页 |
 | 其他 | 404 页面 |
 
@@ -98,7 +113,7 @@
 | 双车追及与相遇 | v1.0.0 | 两车独立初速度/加速度、追及与相遇关键时刻、临界接触与持续重合，三图联动 |
 | 竖直运动 | v1.0.0 | 自由落体、竖直上抛、竖直下抛统一向上为正模型；观察区与 s-t / v-t / a-t 三图同步，展示最高点与落地时刻；iPad 横屏/竖屏与桌面响应式布局已通过实际体验测试 |
 
-所有已接入模块均保持开放，不因正式归档锁定参数调节、播放动画或查看图像。打点计时器实验（`inquiry / ticker-timer`）维持 `testing`，入口与实际操作同样开放。
+所有已接入模块均保持开放，不因正式归档锁定参数调节、播放动画或查看图像。两个 `testing` 模块——打点计时器实验（`inquiry / ticker-timer`，v1.0.0）与匀强磁场中的带电粒子三维运动（`electromagnetism / charged-particle-3d`，v0.1.0，基于 Three.js 0.188.0 与 `src/core/three/` 三维基础框架）——入口与实际操作开放，但在教材视图中均明确标注「测试中」，不计入正式可用模型统计。
 
 尚未实现的具体实验模块见 [docs/PRODUCT_ROADMAP.md](./docs/PRODUCT_ROADMAP.md)。
 
@@ -110,7 +125,7 @@
 | 路由 | React Router | 7.18.8 |
 | 语言 | TypeScript | 7.1.2 |
 | 构建 | Vite | 8.4.6 |
-| 渲染 | Canvas 2D（无第三方图表库） | — |
+| 渲染 | Canvas 2D（无第三方图表库）；三维测试模块使用 Three.js | Three.js 0.188.0 |
 | 动画 | requestAnimationFrame（单一循环） | — |
 | 包管理 | pnpm（保留 `pnpm-lock.yaml`） | 12.16.1 |
 | 静态检查 | oxlint | 1.98.x |
@@ -152,13 +167,12 @@ pnpm preview                     # 预览生产构建（支持 SPA fallback）
 │   ├── registry/             三层注册中心（disciplines / categories / modules / validate / types / index）
 │   ├── app/                  平台外壳、BrowserRouter、平台样式（pl- 前缀）
 │   ├── pages/                主页、学科页、分类页、模块宿主、未开放说明页、404
-│   ├── core/                 平台共享 UI 与标签、文档标题 Hook
+│   ├── core/                 平台共享 UI、标签、Hook 与 three/ 三维基础框架
+│   ├── textbook/             独立教材目录与多对多映射（data / mappings / validate / index / types）
 │   └── modules/
-│       └── kinematics/uniform-acceleration/   V2.0 匀变速直线运动模块（保持原内部结构与逻辑）
-│           ├── App.tsx / App.css
-│           ├── physics.ts / simulation.ts / view.ts
-│           ├── draw/stage.ts / draw/charts.ts
-│           └── components/ParamControl.tsx / PresetBar.tsx
+│       ├── kinematics/        六个正式开放运动学模块（含原 V2.0 uniform-acceleration）
+│       ├── electromagnetism/charged-particle-3d/  三维测试模块（testing）
+│       └── inquiry/ticker-timer/  打点计时器实验（testing）
 ├── index.html                页面入口（标题为中学科学互动实验室）
 ├── package.json / pnpm-lock.yaml / vite.config.ts
 └── tsconfig*.json / .oxlintrc.json
@@ -182,6 +196,8 @@ pnpm preview                     # 预览生产构建（支持 SPA fallback）
 | [docs/DEVELOPMENT_GUIDE.md](./docs/DEVELOPMENT_GUIDE.md) | 开发纪律与测试要求 |
 | [docs/ACCEPTANCE_TESTS.md](./docs/ACCEPTANCE_TESTS.md) | 实际执行的测试与结果（含未测试项） |
 | [docs/DEPLOYMENT_GUIDE.md](./docs/DEPLOYMENT_GUIDE.md) | 构建、部署、SPA fallback、回滚 |
+| [docs/中学科学互动实验室平台知识体系与模型组织规范 V1.0.md](./docs/中学科学互动实验室平台知识体系与模型组织规范 V1.0.md) | 教材知识主题、探究模式、模型准入与组织规范（V4.0.0 教材视图依据） |
+| [docs/中学科学互动实验室现有运动学模型覆盖情况与后续建设建议 V1.0.md](./docs/中学科学互动实验室现有运动学模型覆盖情况与后续建设建议 V1.0.md) | 六模型教材覆盖审查与后续建设建议 |
 
 ## 验收状态（V3.6.0）
 

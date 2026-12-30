@@ -323,9 +323,33 @@ describe('D 全量回归', () => {
     const lint = execFileSync('pnpm', ['run', 'lint'], { cwd: ROOT, encoding: 'utf8', env })
     assert.match(lint, /Found 1 warning and 0 errors\./, 'lint 不得新增警告或错误')
     execFileSync('pnpm', ['run', 'build'], { cwd: ROOT, encoding: 'utf8', env })
-    const diff = execFileSync('git', ['diff', '--exit-code', '--', 'package.json', 'pnpm-lock.yaml', 'vite.config.ts', 'tsconfig.json', 'tsconfig.app.json', 'tsconfig.node.json'], {
+    const coreConfigs = ['vite.config.ts', 'tsconfig.json', 'tsconfig.app.json', 'tsconfig.node.json']
+    const configDiff = execFileSync('git', ['diff', '--exit-code', '--', ...coreConfigs], {
       cwd: ROOT, encoding: 'utf8', env,
     })
-    assert.equal(diff.trim(), '')
+    assert.equal(configDiff.trim(), '')
+    // 三维技术基础获准新增 three / @types/three；核心依赖与已有版本不得改动
+    const addedOnly = (diff) => diff.split('\n')
+      .filter((line) => !line.startsWith('---') && !line.startsWith('+++') && !line.startsWith('@@'))
+      .every((line) => !line.startsWith('-'))
+    const basePkg = JSON.parse(execFileSync('git', ['show', 'HEAD:package.json'], { cwd: ROOT, encoding: 'utf8', env }))
+    const currPkg = JSON.parse(readFileSync(resolve(ROOT, 'package.json'), 'utf8'))
+    for (const field of ['dependencies', 'devDependencies']) {
+      for (const [name, version] of Object.entries(basePkg[field])) {
+        assert.equal(currPkg[field][name], version, `${field} 中 ${name} 版本不得改动`)
+      }
+    }
+    assert.deepEqual(
+      Object.keys(currPkg.dependencies).filter((k) => !(k in basePkg.dependencies)),
+      ['three'],
+      'dependencies 仅新增 three',
+    )
+    assert.deepEqual(
+      Object.keys(currPkg.devDependencies).filter((k) => !(k in basePkg.devDependencies)),
+      ['@types/three'],
+      'devDependencies 仅新增 @types/three',
+    )
+    const lockDiff = execFileSync('git', ['diff', '--', 'pnpm-lock.yaml'], { cwd: ROOT, encoding: 'utf8', env })
+    assert.ok(addedOnly(lockDiff), 'pnpm-lock.yaml 只允许新增三维依赖，不得改动既有版本')
   })
 })

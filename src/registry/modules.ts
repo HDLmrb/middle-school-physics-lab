@@ -76,6 +76,17 @@ export const MODULES: ModuleMeta[] = [
     loader: () => import('../modules/kinematics/projectile-motion/App'),
   },
   {
+    id: 'charged-particle-3d',
+    categoryId: 'electromagnetism',
+    title: '匀强磁场中的带电粒子三维运动（测试版）',
+    description:
+      '在三维匀强磁场中观察带电粒子的圆周与螺旋运动，区分磁场方向、速度方向、洛伦兹力方向及真实物理轨迹。',
+    type: 'simulation',
+    status: 'testing',
+    version: '0.1.0',
+    loader: () => import('../modules/electromagnetism/charged-particle-3d/App'),
+  },
+  {
     id: 'ticker-timer',
     categoryId: 'inquiry',
     title: '打点计时器实验',

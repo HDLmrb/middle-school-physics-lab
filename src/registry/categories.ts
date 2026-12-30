@@ -36,7 +36,7 @@ export const CATEGORIES: CategoryMeta[] = [
     disciplineId: 'physics',
     title: '电磁学',
     description: '磁场、电磁感应与电磁波。',
-    status: 'planned',
+    status: 'testing',
     order: 4,
   },
   {

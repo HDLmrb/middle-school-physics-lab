@@ -93,7 +93,7 @@ describe('阶段 C · 正式注册与入口', () => {
     )
     const keys = R.getModules().map((m) => `${m.categoryId}/${m.id}`)
     assert.equal(new Set(keys).size, keys.length, '模块路径唯一')
-    assert.equal(R.getModules().length, 7)
+    assert.equal(R.getModules().length, 8)
     assert.equal(R.getModule('kinematics', 'projectile-motion'), R.getModules('kinematics')[5])
   })
 

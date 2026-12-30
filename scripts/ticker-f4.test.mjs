@@ -220,7 +220,7 @@ test('F4-07 实验工作区与知识地图内部切换不受影响', () => {
 test('F4-08 平台注册不引入重复模块或重复路由', () => {
   const keys = R.getModules().map((m) => `${m.categoryId}/${m.id}`)
   assert.equal(new Set(keys).size, keys.length, '模块路径不得重复')
-  assert.equal(R.getModules().length, 7)
+  assert.equal(R.getModules().length, 8)
   assert.equal(readdirSync(resolve(ROOT, 'src/registry')).sort().join(','),
     'categories.ts,disciplines.ts,index.ts,modules.ts,types.ts,validate.ts')
   const platform = read('src/app/PlatformApp.tsx')
